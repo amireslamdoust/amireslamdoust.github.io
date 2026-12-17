@@ -7,7 +7,6 @@ import {
   ABOUT_PARAGRAPHS,
   CERTIFICATION,
   HIGHLIGHTS,
-  KOLLEX_TITLE_LINE,
   LANGUAGES_LINE,
   POSITIONING,
 } from '@content/site-content';
@@ -28,11 +27,6 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
   <div class="split">
   <div class="split__copy">
   <section id="hero" class="hero section">
-    <div class="atmosphere" aria-hidden="true">
-      <div class="atmosphere__wash"></div>
-      <div class="atmosphere__grain"></div>
-    </div>
-    <div class="atmosphere__grid" aria-hidden="true"></div>
     <div class="container hero__content">
       <div class="fold">
         <figure class="portrait" data-portrait>
@@ -55,20 +49,12 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
           <a class="btn btn--ghost" href={pdfHref}>Download PDF</a>
         </div>
       </div>
-      <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
-      <nav class="section-index" aria-label="On this page">
-        <a href="#kollex" data-section-link="kollex"><span>01</span> Kollex</a>
-        <a href="#work" data-section-link="work"><span>02</span> Work</a>
-        <a href="#experience" data-section-link="experience"><span>03</span> Experience</a>
-        <a href="#skills" data-section-link="skills"><span>04</span> Skills</a>
-        <a href="#contact" data-section-link="contact"><span>05</span> Contact</a>
-      </nav>
       <ul class="stat-row">
         <li><strong>12+ yrs</strong> Production Engineering</li>
         <li><strong>5,000+</strong> B2B Customers at Kollex</li>
         <li><strong>5–8</strong> Engineers Led · Web &amp; iOS</li>
       </ul>
-      <div id="about" class="prose" style="margin-top: var(--space-5)">
+      <div id="about" class="prose">
         {ABOUT_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </div>

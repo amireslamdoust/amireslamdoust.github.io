@@ -2,6 +2,26 @@ body:has(.split) .site-footer {
   display: none;
 }
 
+html[data-color-scheme='dark'] body:has(.split),
+html[data-color-scheme='dark'] .split__copy {
+  background: #090b10;
+}
+
+html[data-color-scheme='light'] body:has(.split),
+html[data-color-scheme='light'] .split__copy {
+  background: #faf9f6;
+}
+
+.split__copy .hero,
+.split__copy .section {
+  background: transparent;
+}
+
+.split__copy .atmosphere,
+.split__copy .atmosphere__grid {
+  display: none;
+}
+
 @media (min-width: 1024px) {
   body:has(.split) .site-header {
     display: none;
@@ -19,11 +39,11 @@ body:has(.split) .site-footer {
   }
 
   html[data-color-scheme='dark'] .split__copy {
-    background: #0e1015;
+    background: #090b10;
   }
 
   html[data-color-scheme='light'] .split__copy {
-    background: #f7f6f2;
+    background: #faf9f6;
   }
 
   .split__copy .container,
@@ -32,14 +52,15 @@ body:has(.split) .site-footer {
   }
 
   .split__copy .hero {
-    padding-block: 1.15rem 0.25rem;
+    padding-block: 1.35rem 0.4rem;
+    overflow: visible;
   }
 
   .split__copy .fold {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
     column-gap: 0.9rem;
-    row-gap: 0.55rem;
+    row-gap: 1rem;
     align-items: center;
   }
 
@@ -84,7 +105,14 @@ body:has(.split) .site-footer {
   .split__copy .stat-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+    padding-top: 1.05rem;
+    border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  }
+
+  .split__copy #about {
+    margin-top: 1.45rem;
   }
 
   .split__copy .stat-row strong {
@@ -233,6 +261,7 @@ body:has(.split) .site-footer {
 .stage-shell {
   position: relative;
   height: 100vh;
+  overflow: hidden;
   background: #0b1020;
 }
 
@@ -363,8 +392,9 @@ body:has(.split) .site-footer {
 .consent {
   position: fixed;
   z-index: 70;
-  left: 1rem;
-  bottom: 1rem;
+  right: 1rem;
+  left: auto;
+  bottom: 4.75rem;
   width: min(22rem, calc(100% - 2rem));
   padding: 0.9rem 1rem;
   border-radius: 0.9rem;
@@ -386,12 +416,15 @@ body:has(.split) .site-footer {
 
 @media (max-width: 1023px) {
   .consent {
-    bottom: 64px;
+    right: 0.75rem;
+    bottom: 68px;
   }
 }
 
 @media (min-width: 1024px) {
   .consent {
-    max-width: 34vw;
+    right: 1.1rem;
+    bottom: 4.6rem;
+    width: min(20rem, 30vw);
   }
 }

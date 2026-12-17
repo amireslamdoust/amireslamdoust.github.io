@@ -6,6 +6,7 @@ import mdx from '@astrojs/mdx';
 /** @type {import('astro').AstroUserConfig} */
 export default defineConfig({
   site: 'https://amireslamdoust.github.io',
+  devToolbar: { enabled: false },
   base: '/',
   output: 'static',
   integrations: [react(), mdx()],

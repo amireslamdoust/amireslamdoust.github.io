@@ -5,25 +5,25 @@ import {
   CanvasTexture,
   CircleGeometry,
   Color,
-  CatmullRomCurve3,
   ConeGeometry,
   CylinderGeometry,
   DirectionalLight,
+  ExtrudeGeometry,
   Float32BufferAttribute,
   Fog,
   Group,
+  Shape,
   HemisphereLight,
   InstancedMesh,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PointLight,
-  Points,
-  PointsMaterial,
   RepeatWrapping,
   Scene,
   SphereGeometry,
@@ -32,42 +32,13 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-
-const track = new CatmullRomCurve3(
-  [
-    new Vector3(0, 0, 12),
-    new Vector3(2, 0, -6),
-    new Vector3(16, 0, -22),
-    new Vector3(24, 0, -48),
-    new Vector3(10, 0, -72),
-    new Vector3(-12, 0, -90),
-    new Vector3(-24, 0, -116),
-    new Vector3(-8, 0, -142),
-    new Vector3(14, 0, -160),
-    new Vector3(20, 0, -186),
-    new Vector3(4, 0, -208),
-  ],
-  false,
-  'catmullrom',
-  0.45,
-);
-
-function routeFrame(t: number): { x: number; z: number; tx: number; tz: number; rx: number; rz: number } {
-  const clamped = Math.min(1, Math.max(0, t));
-  const point = track.getPoint(clamped);
-  const tangent = track.getTangent(clamped);
-  tangent.y = 0;
-  if (tangent.lengthSq() < 1e-6) tangent.set(0, 0, -1);
-  tangent.normalize();
-  return {
-    x: point.x,
-    z: point.z,
-    tx: tangent.x,
-    tz: tangent.z,
-    rx: -tangent.z,
-    rz: tangent.x,
-  };
-}
+import {
+  frameAt as routeFrame,
+  GANTRY_CLEARANCE,
+  layoutObstacles,
+  PILLAR_HALF_WIDTH,
+  ROAD_HALF_WIDTH,
+} from './clearance';
 
 export interface CityScene {
   update: (progress: number, steer: number, boosting: boolean, dt: number) => void;
@@ -126,6 +97,29 @@ function signTexture(label: string): CanvasTexture {
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillText(label, 128, 50);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function checkeredTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 96;
+  const context = canvas.getContext('2d');
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  if (!context) return texture;
+  for (let y = 0; y < 4; y += 1) {
+    for (let x = 0; x < 10; x += 1) {
+      context.fillStyle = (x + y) % 2 === 0 ? '#f4f4f4' : '#111111';
+      context.fillRect(x * 25.6, y * 16, 25.6, 16);
+    }
+  }
+  context.fillStyle = '#f4f4f4';
+  context.font = '700 28px sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText('FINISH', 128, 72);
   texture.needsUpdate = true;
   return texture;
 }
@@ -241,45 +235,43 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     }
   }
 
+  const course = layoutObstacles();
+  const buildingProps = course.filter((item) => item.kind === 'building');
   const buildingGeo = new BoxGeometry(1, 1, 1);
   buildingGeo.translate(0, 0.5, 0);
-  const buildings = new InstancedMesh(buildingGeo, facade, 56);
+  const buildings = new InstancedMesh(buildingGeo, facade, buildingProps.length);
   buildings.receiveShadow = true;
   buildings.castShadow = true;
   const dummy = new Object3D();
   const palette = ['#e7b089', '#f3e2c8', '#d86b52', '#efd27a', '#8fbfa3', '#f0c2ae'];
-  for (let index = 0; index < 56; index += 1) {
-    const t = (index % 28) / 27;
-    const side = index < 28 ? -1 : 1;
-    const frame = routeFrame(t);
-    const lateral = side * (7.2 + (index % 3) * 1.4);
-    const height = 1.6 + ((index * 13) % 8) * 0.42;
-    dummy.position.set(frame.x + frame.rx * lateral, 0, frame.z + frame.rz * lateral);
-    dummy.scale.set(1.8 + (index % 3) * 0.35, height, 1.7 + (index % 2));
-    dummy.rotation.y = Math.atan2(frame.tx, frame.tz);
+  buildingProps.forEach((prop, index) => {
+    dummy.position.set(prop.x, 0, prop.z);
+    dummy.scale.set(prop.sx, prop.height, prop.sz);
+    dummy.rotation.y = prop.yaw;
     dummy.updateMatrix();
     buildings.setMatrixAt(index, dummy.matrix);
     buildings.setColorAt(index, new Color(palette[index % palette.length]));
-  }
+  });
   if (buildings.instanceColor) buildings.instanceColor.needsUpdate = true;
   scene.add(buildings);
 
-  for (let t = 0.04; t < 0.98; t += 0.09) {
-    const frame = routeFrame(t);
-    for (const side of [-1, 1]) {
+  for (const prop of course) {
+    if (prop.kind === 'lamp') {
       const pole = new Mesh(new CylinderGeometry(0.05, 0.07, 2.1, 6), rubber);
-      pole.position.set(frame.x + frame.rx * side * 4.5, 1.05, frame.z + frame.rz * side * 4.5);
+      pole.position.set(prop.x, 1.05, prop.z);
       pole.castShadow = true;
       const bulb = new Mesh(new SphereGeometry(0.14, 8, 8), lampMat);
-      bulb.position.set(frame.x + frame.rx * side * 4.5, 2.15, frame.z + frame.rz * side * 4.5);
+      bulb.position.set(prop.x, 2.15, prop.z);
       scene.add(pole, bulb);
+    }
+    if (prop.kind === 'tree') {
       const tree = new Group();
       const stem = new Mesh(new CylinderGeometry(0.1, 0.14, 0.55, 6), trunk);
       stem.position.y = 0.28;
       const top = new Mesh(new SphereGeometry(0.55, 8, 7), leaf);
       top.position.y = 0.95;
       tree.add(stem, top);
-      tree.position.set(frame.x + frame.rx * side * 8.2, 0, frame.z + frame.rz * side * 8.2);
+      tree.position.set(prop.x, 0, prop.z);
       tree.traverse((child) => {
         const mesh = child as Mesh;
         if (mesh.isMesh) {
@@ -291,111 +283,107 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     }
   }
 
-  const labels = ['START', 'KOLLEX', 'WORK', 'CAREER', 'SKILLS', 'CONTACT'];
-  const pads: { mesh: Mesh; material: MeshStandardMaterial; x: number; z: number }[] = [];
-  const beacons: MeshStandardMaterial[] = [];
-  const wood = new MeshStandardMaterial({ color: '#f2d7b0', roughness: 0.7 });
-  const stone = new MeshStandardMaterial({ color: '#d9d3c7', roughness: 0.72 });
+  const labels = ['START', 'KOLLEX', 'WORK', 'CAREER', 'SKILLS', 'FINISH'];
+  const gantryMetal = new MeshStandardMaterial({ color: '#2a3140', metalness: 0.72, roughness: 0.32 });
+  const ledMat = new MeshStandardMaterial({ color: '#d7fbff', emissive: '#7ef0ff', emissiveIntensity: 0.45 });
+  const stops: { x: number; z: number; beacon: MeshStandardMaterial }[] = [];
+  const pillarReach = GANTRY_CLEARANCE + PILLAR_HALF_WIDTH;
   labels.forEach((label, index) => {
-    const t = index / (labels.length - 1);
-    const frame = routeFrame(t);
-    const zone = new Group();
-    const beacon = new MeshStandardMaterial({
-      color: '#b9fbff',
-      emissive: '#3ad7ff',
-      emissiveIntensity: 0.25,
-    });
-    beacons.push(beacon);
+    const frame = routeFrame(index / (labels.length - 1));
+    const gate = new Group();
+    const beacon = new MeshStandardMaterial({ color: '#d7fbff', emissive: '#8ef6ff', emissiveIntensity: 0.35 });
+    const left = new Mesh(new BoxGeometry(PILLAR_HALF_WIDTH * 2, 3.15, 0.28), gantryMetal);
+    const right = new Mesh(new BoxGeometry(PILLAR_HALF_WIDTH * 2, 3.15, 0.28), gantryMetal);
+    left.position.set(-pillarReach, 1.58, 0);
+    right.position.set(pillarReach, 1.58, 0);
+    const beam = new Mesh(new BoxGeometry(pillarReach * 2 + 0.2, 0.16, 0.32), gantryMetal);
+    beam.position.y = 3.15;
+    const led = new Mesh(new BoxGeometry(pillarReach * 2, 0.045, 0.08), ledMat);
+    led.position.y = 3.02;
     const board = new Mesh(
-      new BoxGeometry(2.3, 0.58, 0.08),
-      new MeshStandardMaterial({ map: signTexture(label), roughness: 0.55 }),
+      new BoxGeometry(2.5, 0.62, 0.08),
+      new MeshStandardMaterial({
+        map: index === labels.length - 1 ? checkeredTexture() : signTexture(label),
+        roughness: 0.4,
+      }),
     );
-    board.position.set(0, 2.15, 0.2);
-    const lamp = new Mesh(new SphereGeometry(0.16, 10, 8), beacon);
-    lamp.position.set(0, 2.85, 0);
-    if (index === 0 || index === 5) {
-      const left = new Mesh(new BoxGeometry(0.28, 2.8, 0.28), index === 5 ? kerbWhite : wood);
-      const right = new Mesh(new BoxGeometry(0.28, 2.8, 0.28), index === 5 ? kerbRed : wood);
-      left.position.set(-2.9, 1.4, 0);
-      right.position.set(2.9, 1.4, 0);
-      const beam = new Mesh(new BoxGeometry(6.1, 0.22, 0.3), wood);
-      beam.position.y = 2.75;
-      zone.add(left, right, beam);
-      for (let cell = 0; cell < 8; cell += 1) {
-        const flag = new Mesh(new BoxGeometry(0.7, 0.18, 0.04), cell % 2 ? kerbRed : kerbWhite);
-        flag.position.set(-2.45 + cell * 0.7, 2.45, 0.22);
-        zone.add(flag);
-      }
-    } else if (index === 1) {
-      const archL = new Mesh(new BoxGeometry(0.32, 3.4, 0.32), stone);
-      const archR = new Mesh(new BoxGeometry(0.32, 3.4, 0.32), stone);
-      archL.position.set(-2.4, 1.7, 0);
-      archR.position.set(2.4, 1.7, 0);
-      const crown = new Mesh(new BoxGeometry(5.2, 0.28, 0.4), paint);
-      crown.position.y = 3.35;
-      const billboard = new Mesh(new BoxGeometry(3.4, 1.1, 0.12), beacon);
-      billboard.position.set(0, 2.55, 0);
-      zone.add(archL, archR, crown, billboard);
-    } else if (index === 2) {
-      const roof = new Mesh(new BoxGeometry(5.4, 0.16, 3.2), cream);
-      roof.position.set(0, 2.2, -1.4);
-      const glassPane = new Mesh(new BoxGeometry(4.6, 1.3, 0.08), glass);
-      glassPane.position.set(0, 1.35, 0.1);
+    board.position.set(0, 2.55, 0.12);
+    const bulb = new Mesh(new SphereGeometry(0.1, 12, 10), beacon);
+    bulb.position.set(0, 3.38, 0);
+    gate.add(left, right, beam, led, board, bulb);
+    gate.position.set(frame.x, 0, frame.z);
+    gate.rotation.y = Math.atan2(frame.tx, frame.tz);
+    gate.traverse((child) => {
+      const mesh = child as Mesh;
+      if (mesh.isMesh) mesh.castShadow = true;
+    });
+    scene.add(gate);
+    stops.push({ x: frame.x, z: frame.z, beacon });
+  });
+
+  const finish = routeFrame(1);
+  for (let cell = -7; cell <= 7; cell += 1) {
+    const stripe = new Mesh(new BoxGeometry(0.38, 0.015, 1.15), cell % 2 === 0 ? kerbWhite : gantryMetal);
+    stripe.position.set(finish.x + finish.rx * cell * 0.38, 0.09, finish.z + finish.rz * cell * 0.38);
+    stripe.rotation.y = Math.atan2(finish.tx, finish.tz);
+    stripe.receiveShadow = true;
+    scene.add(stripe);
+  }
+  const endCap = routeFrame(1);
+  const overrun = new Mesh(new BoxGeometry(ROAD_HALF_WIDTH * 2, 0.04, 7), roadMat);
+  overrun.position.set(endCap.x + endCap.tx * 3.5, 0.045, endCap.z + endCap.tz * 3.5);
+  overrun.rotation.y = Math.atan2(endCap.tx, endCap.tz);
+  overrun.receiveShadow = true;
+  scene.add(overrun);
+
+  for (const prop of course.filter((item) => item.kind === 'landmark')) {
+    const zone = new Group();
+    if (prop.landmark === 'billboard') {
+      const postL = new Mesh(new BoxGeometry(0.16, 2.8, 0.16), gantryMetal);
+      const postR = new Mesh(new BoxGeometry(0.16, 2.8, 0.16), gantryMetal);
+      postL.position.set(-1.5, 1.4, 0);
+      postR.position.set(1.5, 1.4, 0);
+      const face = new Mesh(new BoxGeometry(3.3, 1.15, 0.1), ledMat);
+      face.position.y = 2.35;
+      zone.add(postL, postR, face);
+    } else if (prop.landmark === 'pavilion') {
+      const roof = new Mesh(new BoxGeometry(4.8, 0.14, 2.8), cream);
+      roof.position.y = 2.15;
+      const glassPane = new Mesh(new BoxGeometry(4.2, 1.2, 0.08), glass);
+      glassPane.position.y = 1.35;
       zone.add(roof, glassPane);
-    } else if (index === 3) {
-      const towerA = new Mesh(new BoxGeometry(1.1, 4.2, 1.1), stone);
-      const towerB = new Mesh(new BoxGeometry(0.9, 3.1, 0.9), paint);
-      towerA.position.set(-3.6, 2.1, -0.4);
-      towerB.position.set(3.4, 1.55, -0.2);
+    } else if (prop.landmark === 'towers') {
+      const towerA = new Mesh(new BoxGeometry(1.05, 4.1, 1.05), gantryMetal);
+      const towerB = new Mesh(new BoxGeometry(0.85, 3.1, 0.85), paint);
+      towerA.position.set(-1.15, 2.05, 0);
+      towerB.position.set(1.15, 1.55, 0);
       zone.add(towerA, towerB);
     } else {
       const bay = new Mesh(
-        new BoxGeometry(4.8, 1.8, 2.4),
-        new MeshStandardMaterial({ color: '#243038', roughness: 0.55, metalness: 0.25 }),
+        new BoxGeometry(4.4, 1.7, 2.2),
+        new MeshStandardMaterial({ color: '#1c2430', roughness: 0.5, metalness: 0.35 }),
       );
-      bay.position.set(3.4, 0.9, -0.6);
-      const door = new Mesh(
-        new BoxGeometry(2.2, 1.2, 0.08),
-        new MeshStandardMaterial({ color: '#14c8b8', emissive: '#0a6e66', emissiveIntensity: 0.35 }),
-      );
-      door.position.set(3.4, 0.7, 0.62);
+      bay.position.y = 0.85;
+      const door = new Mesh(new BoxGeometry(2.1, 1.15, 0.06), ledMat);
+      door.position.set(0, 0.7, 1.1);
       zone.add(bay, door);
     }
-    zone.add(board, lamp);
-    const roadside = index === 2 || index === 3 || index === 4;
-    const side = index % 2 === 0 ? 1 : -1;
-    const offset = roadside ? 5.6 : 0;
-    zone.position.set(frame.x + frame.rx * side * offset, 0, frame.z + frame.rz * side * offset);
-    zone.rotation.y = Math.atan2(frame.tx, frame.tz);
+    zone.position.set(prop.x, 0, prop.z);
+    zone.rotation.y = prop.yaw;
     zone.traverse((child) => {
       const mesh = child as Mesh;
       if (mesh.isMesh) mesh.castShadow = true;
     });
     scene.add(zone);
-
-    const padMat = new MeshStandardMaterial({
-      color: '#7ee0ff',
-      emissive: '#49d0ff',
-      emissiveIntensity: 0.2,
-      roughness: 0.45,
-    });
-    const pad = new Mesh(new CircleGeometry(1.35, 20), padMat);
-    pad.rotation.x = -Math.PI / 2;
-    pad.position.set(frame.x, 0.075, frame.z);
-    pad.receiveShadow = true;
-    scene.add(pad);
-    pads.push({ mesh: pad, material: padMat, x: frame.x, z: frame.z });
-  });
+  }
 
   const cones: ConeState[] = [];
-  for (let index = 0; index < 10; index += 1) {
-    const frame = routeFrame(0.08 + index * 0.09);
-    const side = index % 2 === 0 ? -1 : 1;
-    const mesh = new Mesh(new ConeGeometry(0.2, 0.46, 7), coneMat);
-    mesh.position.set(frame.x + frame.rx * side * 2.2, 0.23, frame.z + frame.rz * side * 2.2);
+  for (const prop of course.filter((item) => item.kind === 'cone')) {
+    const mesh = new Mesh(new ConeGeometry(0.2, 0.46, 8), coneMat);
+    mesh.position.set(prop.x, 0.23, prop.z);
     mesh.castShadow = true;
     scene.add(mesh);
-    cones.push({ mesh, wobble: side });
+    cones.push({ mesh, wobble: prop.x > 0 ? 1 : -1 });
   }
 
   const puffs: Puff[] = [];
@@ -408,17 +396,6 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     puffs.push({ mesh, life: 0, active: false });
   }
 
-  const dust = new Float32Array(70 * 3);
-  for (let index = 0; index < 70; index += 1) {
-    dust[index * 3] = (index % 9) - 4;
-    dust[index * 3 + 1] = 0.4 + (index % 5) * 0.35;
-    dust[index * 3 + 2] = -index * 2.8;
-  }
-  const dustGeo = new BufferGeometry();
-  dustGeo.setAttribute('position', new Float32BufferAttribute(dust, 3));
-  const moteMaterial = new PointsMaterial({ color: '#ffe7bf', size: 0.07, transparent: true, opacity: 0.55 });
-  scene.add(new Points(dustGeo, moteMaterial));
-
   const car = new Group();
   const carbon = new MeshStandardMaterial({ color: '#1c2428', roughness: 0.45, metalness: 0.35 });
   const accent = new MeshStandardMaterial({ color: '#14c8b8', roughness: 0.35, emissive: '#0a6e66', emissiveIntensity: 0.25 });
@@ -428,56 +405,87 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     car.add(mesh);
     return mesh;
   };
-  add(new Mesh(new BoxGeometry(0.28, 0.12, 0.55), paint), 0, 0.28, -1.35);
-  add(new Mesh(new BoxGeometry(1.35, 0.045, 0.28), carbon), 0, 0.2, -1.15);
-  add(new Mesh(new BoxGeometry(0.06, 0.22, 0.22), carbon), -0.66, 0.28, -1.15);
-  add(new Mesh(new BoxGeometry(0.06, 0.22, 0.22), carbon), 0.66, 0.28, -1.15);
-  add(new Mesh(new BoxGeometry(0.62, 0.22, 1.35), paint), 0, 0.32, -0.35);
-  add(new Mesh(new BoxGeometry(0.22, 0.16, 0.7), accent), -0.38, 0.3, 0.05);
-  add(new Mesh(new BoxGeometry(0.22, 0.16, 0.7), accent), 0.38, 0.3, 0.05);
-  add(new Mesh(new BoxGeometry(0.34, 0.16, 0.85), carbon), 0, 0.4, 0.55);
-  add(new Mesh(new BoxGeometry(0.16, 0.22, 0.16), carbon), 0, 0.58, 0.15);
-  add(new Mesh(new SphereGeometry(0.13, 10, 8), cream), 0, 0.5, -0.15);
-  add(new Mesh(new BoxGeometry(0.42, 0.03, 0.42), carbon), 0, 0.56, -0.12);
-  add(new Mesh(new BoxGeometry(0.95, 0.035, 0.42), carbon), 0, 0.72, 0.95);
-  add(new Mesh(new BoxGeometry(0.04, 0.28, 0.42), carbon), -0.46, 0.58, 0.95);
-  add(new Mesh(new BoxGeometry(0.04, 0.28, 0.42), carbon), 0.46, 0.58, 0.95);
-  const wheelGeo = new CylinderGeometry(0.26, 0.26, 0.22, 12);
+  const noseShape = new Shape();
+  noseShape.moveTo(0, 0.02);
+  noseShape.lineTo(0.2, 0.07);
+  noseShape.lineTo(0.16, 0.2);
+  noseShape.lineTo(0, 0.24);
+  noseShape.lineTo(-0.16, 0.2);
+  noseShape.lineTo(-0.2, 0.07);
+  const nose = new Mesh(
+    new ExtrudeGeometry(noseShape, { depth: 0.78, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 10 }),
+    paint,
+  );
+  nose.rotation.y = Math.PI;
+  nose.position.set(0, 0.16, -0.55);
+  nose.castShadow = true;
+  car.add(nose);
+  add(new Mesh(new BoxGeometry(1.55, 0.035, 0.22), carbon), 0, 0.18, -1.28);
+  add(new Mesh(new BoxGeometry(0.045, 0.16, 0.22), carbon), -0.76, 0.24, -1.28);
+  add(new Mesh(new BoxGeometry(0.045, 0.16, 0.22), carbon), 0.76, 0.24, -1.28);
+  const sidepodL = add(new Mesh(new BoxGeometry(0.28, 0.16, 0.72), accent), -0.4, 0.28, 0.05);
+  const sidepodR = add(new Mesh(new BoxGeometry(0.28, 0.16, 0.72), accent), 0.4, 0.28, 0.05);
+  sidepodL.rotation.z = 0.22;
+  sidepodR.rotation.z = -0.22;
+  add(new Mesh(new BoxGeometry(0.46, 0.18, 1.15), paint), 0, 0.3, -0.15);
+  add(new Mesh(new BoxGeometry(0.28, 0.14, 0.7), carbon), 0, 0.38, 0.55);
+  add(new Mesh(new CylinderGeometry(0.018, 0.018, 0.32, 8), carbon), -0.14, 0.58, -0.12);
+  add(new Mesh(new CylinderGeometry(0.018, 0.018, 0.32, 8), carbon), 0.14, 0.58, -0.12);
+  const halo = add(new Mesh(new CylinderGeometry(0.02, 0.02, 0.34, 10), carbon), 0, 0.74, -0.12);
+  halo.rotation.z = Math.PI / 2;
+  add(new Mesh(new SphereGeometry(0.13, 16, 12), cream), 0, 0.5, -0.12);
+  add(new Mesh(new BoxGeometry(0.16, 0.05, 0.04), carbon), 0, 0.52, -0.24);
+  add(new Mesh(new BoxGeometry(1.05, 0.03, 0.36), carbon), 0, 0.78, 0.98);
+  add(new Mesh(new BoxGeometry(0.035, 0.28, 0.36), carbon), -0.5, 0.64, 0.98);
+  add(new Mesh(new BoxGeometry(0.035, 0.28, 0.36), carbon), 0.5, 0.64, 0.98);
+  const wheelGeo = new CylinderGeometry(0.26, 0.26, 0.18, 20);
   wheelGeo.rotateZ(Math.PI / 2);
-  const rearGeo = new CylinderGeometry(0.3, 0.3, 0.32, 12);
+  const rearGeo = new CylinderGeometry(0.32, 0.32, 0.28, 20);
   rearGeo.rotateZ(Math.PI / 2);
-  const rimMat = new MeshStandardMaterial({ color: '#d7dde6', metalness: 0.7, roughness: 0.25 });
-  const wallMat = new MeshStandardMaterial({ color: '#f2efe6', roughness: 0.6 });
+  const rimMat = new MeshStandardMaterial({ color: '#d5dbe4', metalness: 0.85, roughness: 0.22 });
+  const redRingMat = new MeshStandardMaterial({ color: '#e10600', roughness: 0.45 });
+  const whiteRingMat = new MeshStandardMaterial({ color: '#f7f7f7', roughness: 0.4 });
   const wheelSpots: { mesh: Mesh; front: boolean }[] = [];
   const placeWheel = (x: number, z: number, front: boolean) => {
     const tire = new Mesh(front ? wheelGeo : rearGeo, rubber);
-    const rim = new Mesh(new CylinderGeometry(front ? 0.14 : 0.16, front ? 0.14 : 0.16, front ? 0.24 : 0.34, 10), rimMat);
-    rim.rotation.z = Math.PI / 2;
-    const wall = new Mesh(new CylinderGeometry(front ? 0.25 : 0.29, front ? 0.25 : 0.29, 0.05, 12), wallMat);
-    wall.rotation.z = Math.PI / 2;
-    tire.add(rim, wall);
-    tire.position.set(x, front ? 0.26 : 0.3, z);
+    const radius = front ? 0.15 : 0.18;
+    const width = front ? 0.2 : 0.3;
+    const hub = new Mesh(new CylinderGeometry(radius, radius, width, 20), rimMat);
+    hub.rotation.z = Math.PI / 2;
+    const redRing = new Mesh(new CylinderGeometry(front ? 0.255 : 0.315, front ? 0.255 : 0.315, 0.035, 20), redRingMat);
+    redRing.rotation.z = Math.PI / 2;
+    redRing.position.x = front ? 0.06 : 0.08;
+    const whiteRing = new Mesh(new CylinderGeometry(front ? 0.255 : 0.315, front ? 0.255 : 0.315, 0.028, 20), whiteRingMat);
+    whiteRing.rotation.z = Math.PI / 2;
+    whiteRing.position.x = front ? -0.05 : -0.07;
+    tire.add(hub, redRing, whiteRing);
+    tire.position.set(x, front ? 0.26 : 0.32, z);
     tire.castShadow = true;
     car.add(tire);
     wheelSpots.push({ mesh: tire, front });
   };
-  placeWheel(-0.72, -0.85, true);
-  placeWheel(0.72, -0.85, true);
-  placeWheel(-0.78, 0.78, false);
-  placeWheel(0.78, 0.78, false);
-  const brakeMat = new MeshStandardMaterial({ color: '#ff4d3a', emissive: '#ff2a22', emissiveIntensity: 0.8 });
-  const rain = new Mesh(new BoxGeometry(0.08, 0.08, 0.06), brakeMat);
-  rain.position.set(0, 0.62, 1.12);
+  placeWheel(-0.78, -0.82, true);
+  placeWheel(0.78, -0.82, true);
+  placeWheel(-0.84, 0.78, false);
+  placeWheel(0.84, 0.78, false);
+  const contactShadow = new Mesh(
+    new CircleGeometry(0.95, 24),
+    new MeshBasicMaterial({ color: '#05070b', transparent: true, opacity: 0.38, depthWrite: false }),
+  );
+  contactShadow.rotation.x = -Math.PI / 2;
+  contactShadow.position.y = 0.03;
+  car.add(contactShadow);
+  const brakeMat = new MeshStandardMaterial({ color: '#ff4d3a', emissive: '#ff2a22', emissiveIntensity: 1.4 });
+  const rain = new Mesh(new BoxGeometry(0.16, 0.08, 0.05), brakeMat);
+  rain.position.set(0, 0.48, 1.16);
   car.add(rain);
   const headGlow = new SpotLight('#fff4cc', 0, 14, Math.PI / 6, 0.45, 1);
-  headGlow.position.set(0, 0.35, -1.2);
-  headGlow.target.position.set(0, 0.15, -8);
+  headGlow.position.set(0, 0.32, -1.15);
+  headGlow.target.position.set(0, 0.12, -8);
   car.add(headGlow, headGlow.target);
-  const tail = new PointLight('#ff3b30', 0.2, 3.5);
-  tail.position.set(0, 0.45, 1.05);
-  const underglow = new PointLight('#1ee0c8', 0, 2.2);
-  underglow.position.set(0, 0.12, 0);
-  car.add(tail, underglow);
+  const tail = new PointLight('#ff3b30', 0.35, 2.4);
+  tail.position.set(0, 0.48, 1.2);
+  car.add(tail);
   scene.add(car);
 
   const sunOrb = new Mesh(
@@ -519,19 +527,16 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     leaf.color.set(day ? '#3aaa55' : '#1c6b42');
     lampMat.emissiveIntensity = day ? 0.05 : 1.5;
     headGlow.intensity = day ? 0 : 4;
-    tail.intensity = day ? 0.05 : 0.7;
-    underglow.intensity = day ? 0 : 0.8;
+    tail.intensity = day ? 0.08 : 0.85;
     facade.map = day ? dayWindows : nightWindows;
     facade.needsUpdate = true;
-    for (const pad of pads) {
-      pad.material.color.set(day ? '#ffb46b' : '#49d6ff');
-      pad.material.emissive.set(day ? '#ff8a3d' : '#39c8ff');
-    }
   };
 
   const update = (progress: number, steer: number, boosting: boolean, dt: number) => {
     const previous = shown;
-    shown += (Math.min(1, Math.max(0, progress)) - shown) * Math.min(1, dt * 6);
+    const target = Math.min(1, Math.max(0, progress));
+    if (target >= 0.999 || target <= 0.001) shown = target;
+    else shown += (target - shown) * Math.min(1, dt * 8);
     const frame = routeFrame(shown);
     const ahead = routeFrame(Math.min(1, shown + 0.02));
     let curve = Math.atan2(ahead.tx, ahead.tz) - Math.atan2(frame.tx, frame.tz);
@@ -556,13 +561,15 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     brakeMat.emissiveIntensity = delta < -0.0004 ? 2.2 : scheme === 'dark' ? 0.45 : 0.15;
     tail.intensity = delta < -0.0004 ? 1.4 : scheme === 'dark' ? 0.4 : 0.05;
 
+    const finishing = shown > 0.985;
     const camGoal = new Vector3(
-      frame.x - frame.tx * 6.4 + frame.rx * 7.4,
-      4.8,
-      frame.z - frame.tz * 6.4 + frame.rz * 7.4,
+      frame.x - frame.tx * (finishing ? 6.4 : 6.2) + frame.rx * (finishing ? 3.4 : 6.8),
+      finishing ? 3.15 : 4.6,
+      frame.z - frame.tz * (finishing ? 6.4 : 6.2) + frame.rz * (finishing ? 3.4 : 6.8),
     );
-    camera.position.lerp(camGoal, Math.min(1, dt * 2.4));
-    camera.lookAt(frame.x + frame.tx * 1.4, 0.45, frame.z + frame.tz * 1.4);
+    if (finishing) camera.position.copy(camGoal);
+    else camera.position.lerp(camGoal, Math.min(1, dt * 2.6));
+    camera.lookAt(frame.x + frame.tx * 0.2, finishing ? 0.85 : 0.5, frame.z + frame.tz * 0.2);
 
     sun.position.set(frame.x + (scheme === 'light' ? 12 : 4), scheme === 'light' ? 18 : 10, frame.z + 8);
     sun.target.position.set(frame.x, 0, frame.z);
@@ -575,15 +582,13 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
       cone.mesh.rotation.z = close ? Math.sin(clock * 14) * 0.55 * cone.wobble : 0;
     }
 
-    pads.forEach((pad, index) => {
-      const dx = pad.x - car.position.x;
-      const dz = pad.z - car.position.z;
-      const near = dx * dx + dz * dz < 18;
-      const pulse = 0.85 + Math.sin(clock * 5.5) * 0.35;
-      pad.material.emissiveIntensity = near ? (scheme === 'light' ? 0.55 : 1.6) * pulse : scheme === 'light' ? 0.08 : 0.22;
-      const beacon = beacons[index];
-      if (beacon) beacon.emissiveIntensity = near ? 1.15 * pulse : 0.18;
-    });
+    for (const stop of stops) {
+      const dx = stop.x - car.position.x;
+      const dz = stop.z - car.position.z;
+      const near = dx * dx + dz * dz < 28;
+      const pulse = 0.8 + Math.sin(clock * 5.5) * 0.35;
+      stop.beacon.emissiveIntensity = near ? 1.35 * pulse : 0.22;
+    }
 
     if (speed > 0.15) {
       const puff = puffs.find((item) => !item.active);
