@@ -92,7 +92,6 @@ export function CityJourney() {
       const cap = maxScroll();
       const starts = sectionStarts();
       const keyboard = drive !== 0 || now < drivingUntil;
-      const atEnd = window.scrollY >= cap - 3;
       if (keyboard) {
         const accel = KEYBOARD_PROGRESS_PER_SECOND * (boostRef.current ? 1.35 : 1) * 3.2;
         velocityRef.current += drive * accel * dt;
@@ -105,7 +104,7 @@ export function CityJourney() {
         window.scrollTo({ top: scrollForProgress(road, starts, cap), behavior: 'auto' });
       } else {
         velocityRef.current *= Math.exp(-dt * 6);
-        road = atEnd ? 1 : progressAlongSections(window.scrollY, starts, cap);
+        road = progressAlongSections(window.scrollY, starts, cap);
       }
       const steer = keys.has('ArrowLeft') || keys.has('KeyA') ? -0.45 : keys.has('ArrowRight') || keys.has('KeyD') ? 0.45 : 0;
       city?.update(road, steer, boostRef.current || Math.abs(velocityRef.current) > 0.35, reduced ? 0 : dt);

@@ -167,7 +167,7 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   const facade = new MeshStandardMaterial({ map: nightWindows, color: '#ffffff', roughness: 0.78 });
   const groundMat = new MeshStandardMaterial({ color: '#1a1e28', roughness: 1 });
   const roadMat = new MeshStandardMaterial({ color: '#2a303a', roughness: 0.92 });
-  const paint = new MeshStandardMaterial({ color: '#ef5d3a', roughness: 0.42 });
+  const paint = new MeshStandardMaterial({ color: '#dc0000', roughness: 0.38, metalness: 0.18 });
   const glass = new MeshStandardMaterial({ color: '#d7f3ff', roughness: 0.15, metalness: 0.05 });
   const rubber = new MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.7 });
   const cream = new MeshStandardMaterial({ color: '#f4efe6', roughness: 0.55 });
@@ -388,7 +388,7 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
 
   const puffs: Puff[] = [];
   const puffGeo = new SphereGeometry(0.08, 6, 5);
-  const puffMat = new MeshStandardMaterial({ color: '#f7f1e8', transparent: true, opacity: 0.7 });
+  const puffMat = new MeshStandardMaterial({ color: '#d5e2ee', transparent: true, opacity: 0.28, depthWrite: false });
   for (let index = 0; index < 18; index += 1) {
     const mesh = new Mesh(puffGeo, puffMat);
     mesh.visible = false;
@@ -397,8 +397,8 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   }
 
   const car = new Group();
-  const carbon = new MeshStandardMaterial({ color: '#1c2428', roughness: 0.45, metalness: 0.35 });
-  const accent = new MeshStandardMaterial({ color: '#14c8b8', roughness: 0.35, emissive: '#0a6e66', emissiveIntensity: 0.25 });
+  const carbon = new MeshStandardMaterial({ color: '#14181c', roughness: 0.55, metalness: 0.42 });
+  const gold = new MeshStandardMaterial({ color: '#c6a15b', roughness: 0.38, metalness: 0.62 });
   const add = (mesh: Mesh, x: number, y: number, z: number) => {
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
@@ -423,11 +423,13 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   add(new Mesh(new BoxGeometry(1.55, 0.035, 0.22), carbon), 0, 0.18, -1.28);
   add(new Mesh(new BoxGeometry(0.045, 0.16, 0.22), carbon), -0.76, 0.24, -1.28);
   add(new Mesh(new BoxGeometry(0.045, 0.16, 0.22), carbon), 0.76, 0.24, -1.28);
-  const sidepodL = add(new Mesh(new BoxGeometry(0.28, 0.16, 0.72), accent), -0.4, 0.28, 0.05);
-  const sidepodR = add(new Mesh(new BoxGeometry(0.28, 0.16, 0.72), accent), 0.4, 0.28, 0.05);
+  const sidepodL = add(new Mesh(new BoxGeometry(0.28, 0.16, 0.72), paint), -0.4, 0.28, 0.05);
+  const sidepodR = add(new Mesh(new BoxGeometry(0.28, 0.16, 0.72), paint), 0.4, 0.28, 0.05);
   sidepodL.rotation.z = 0.22;
   sidepodR.rotation.z = -0.22;
   add(new Mesh(new BoxGeometry(0.46, 0.18, 1.15), paint), 0, 0.3, -0.15);
+  add(new Mesh(new BoxGeometry(0.045, 0.02, 1.55), gold), 0, 0.4, -0.2);
+  add(new Mesh(new BoxGeometry(0.02, 0.012, 1.35), new MeshStandardMaterial({ color: '#f7f4ee', roughness: 0.35 })), 0, 0.415, -0.15);
   add(new Mesh(new BoxGeometry(0.28, 0.14, 0.7), carbon), 0, 0.38, 0.55);
   add(new Mesh(new CylinderGeometry(0.018, 0.018, 0.32, 8), carbon), -0.14, 0.58, -0.12);
   add(new Mesh(new CylinderGeometry(0.018, 0.018, 0.32, 8), carbon), 0.14, 0.58, -0.12);
@@ -475,7 +477,7 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   contactShadow.rotation.x = -Math.PI / 2;
   contactShadow.position.y = 0.03;
   car.add(contactShadow);
-  const brakeMat = new MeshStandardMaterial({ color: '#ff4d3a', emissive: '#ff2a22', emissiveIntensity: 1.4 });
+  const brakeMat = new MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff1a10', emissiveIntensity: 2.2 });
   const rain = new Mesh(new BoxGeometry(0.16, 0.08, 0.05), brakeMat);
   rain.position.set(0, 0.48, 1.16);
   car.add(rain);
@@ -487,6 +489,19 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   tail.position.set(0, 0.48, 1.2);
   car.add(tail);
   scene.add(car);
+
+  const rainCount = 180;
+  const rainMat = new MeshBasicMaterial({ color: '#e7f2ff', transparent: true, opacity: 0.55, depthWrite: false });
+  const rainDrops = new InstancedMesh(new BoxGeometry(0.02, 0.85, 0.02), rainMat, rainCount);
+  rainDrops.frustumCulled = false;
+  const rainDummy = new Object3D();
+  const rainField = Array.from({ length: rainCount }, () => ({
+    x: (Math.random() - 0.5) * 26,
+    y: Math.random() * 14,
+    z: (Math.random() - 0.5) * 26,
+    speed: 9 + Math.random() * 7,
+  }));
+  scene.add(rainDrops);
 
   const sunOrb = new Mesh(
     new SphereGeometry(1.8, 18, 14),
@@ -521,7 +536,10 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     sun.intensity = day ? 2.8 : 1.15;
     sunOrb.visible = day;
     groundMat.color.set(day ? '#e7c99a' : '#1a2433');
-    roadMat.color.set(day ? '#8d93a0' : '#6a7384');
+    roadMat.color.set(day ? '#8d93a0' : '#5c6878');
+    roadMat.roughness = day ? 0.9 : 0.08;
+    roadMat.metalness = day ? 0.02 : 0.62;
+    rainDrops.visible = !day;
     paint.emissive.set(day ? '#000000' : '#6a140c');
     paint.emissiveIntensity = day ? 0 : 0.45;
     leaf.color.set(day ? '#3aaa55' : '#1c6b42');
@@ -535,8 +553,9 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   const update = (progress: number, steer: number, boosting: boolean, dt: number) => {
     const previous = shown;
     const target = Math.min(1, Math.max(0, progress));
-    if (target >= 0.999 || target <= 0.001) shown = target;
-    else shown += (target - shown) * Math.min(1, dt * 8);
+    const follow = 1 - Math.exp(-Math.max(dt, 0) * 5.5);
+    shown += (target - shown) * (dt === 0 ? 1 : follow);
+    if (Math.abs(target - shown) < 0.0003) shown = target;
     const frame = routeFrame(shown);
     const ahead = routeFrame(Math.min(1, shown + 0.02));
     let curve = Math.atan2(ahead.tx, ahead.tz) - Math.atan2(frame.tx, frame.tz);
@@ -558,18 +577,18 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
       wheel.mesh.rotation.x -= spin;
       if (wheel.front) wheel.mesh.rotation.y = -wheelSteer;
     }
-    brakeMat.emissiveIntensity = delta < -0.0004 ? 2.2 : scheme === 'dark' ? 0.45 : 0.15;
-    tail.intensity = delta < -0.0004 ? 1.4 : scheme === 'dark' ? 0.4 : 0.05;
+    const rainPulse = scheme === 'dark' ? 1.5 + Math.sin(clock * 9) * 0.45 : 0.15;
+    brakeMat.emissiveIntensity = delta < -0.0004 ? 2.6 : rainPulse;
+    tail.intensity = delta < -0.0004 ? 1.6 : scheme === 'dark' ? 0.85 : 0.05;
 
-    const finishing = shown > 0.985;
+    const finishBlend = Math.min(1, Math.max(0, (shown - 0.9) / 0.1));
     const camGoal = new Vector3(
-      frame.x - frame.tx * (finishing ? 6.4 : 6.2) + frame.rx * (finishing ? 3.4 : 6.8),
-      finishing ? 3.15 : 4.6,
-      frame.z - frame.tz * (finishing ? 6.4 : 6.2) + frame.rz * (finishing ? 3.4 : 6.8),
+      frame.x - frame.tx * (6.2 + finishBlend * 0.2) + frame.rx * (6.8 - finishBlend * 3.4),
+      4.6 - finishBlend * 1.45,
+      frame.z - frame.tz * (6.2 + finishBlend * 0.2) + frame.rz * (6.8 - finishBlend * 3.4),
     );
-    if (finishing) camera.position.copy(camGoal);
-    else camera.position.lerp(camGoal, Math.min(1, dt * 2.6));
-    camera.lookAt(frame.x + frame.tx * 0.2, finishing ? 0.85 : 0.5, frame.z + frame.tz * 0.2);
+    camera.position.lerp(camGoal, Math.min(1, dt === 0 ? 1 : dt * 2.6));
+    camera.lookAt(frame.x + frame.tx * 0.2, 0.5 + finishBlend * 0.35, frame.z + frame.tz * 0.2);
 
     sun.position.set(frame.x + (scheme === 'light' ? 12 : 4), scheme === 'light' ? 18 : 10, frame.z + 8);
     sun.target.position.set(frame.x, 0, frame.z);
@@ -590,14 +609,34 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
       stop.beacon.emissiveIntensity = near ? 1.35 * pulse : 0.22;
     }
 
-    if (speed > 0.15) {
+    const rainy = scheme === 'dark' && dt > 0;
+    rainDrops.visible = rainy;
+    if (rainy) {
+      for (let index = 0; index < rainField.length; index += 1) {
+        const drop = rainField[index];
+        if (!drop) continue;
+        drop.y -= drop.speed * dt;
+        if (drop.y < 0) drop.y = 14;
+        rainDummy.position.set(camera.position.x + drop.x, drop.y, camera.position.z + drop.z);
+        rainDummy.rotation.set(0.15, 0, 0);
+        rainDummy.updateMatrix();
+        rainDrops.setMatrixAt(index, rainDummy.matrix);
+      }
+      rainDrops.instanceMatrix.needsUpdate = true;
+    }
+    if (rainy && speed > 0.12) {
       const puff = puffs.find((item) => !item.active);
       if (puff) {
+        const side = Math.random() > 0.5 ? 1 : -1;
         puff.active = true;
-        puff.life = 0.45;
+        puff.life = 0.38;
         puff.mesh.visible = true;
-        puff.mesh.position.set(car.position.x, 0.2, car.position.z + 0.9);
-        puff.mesh.scale.setScalar(0.4);
+        puff.mesh.position.set(
+          car.position.x - frame.tx * 0.85 + frame.rx * side * 0.72,
+          0.18,
+          car.position.z - frame.tz * 0.85 + frame.rz * side * 0.72,
+        );
+        puff.mesh.scale.setScalar(0.25);
       }
     }
     for (const puff of puffs) {
