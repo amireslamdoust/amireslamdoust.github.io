@@ -15,4 +15,6 @@ export function withBase(path: string): string {
 
 export const SITE_URL = 'https://amireslamdoust.github.io';
 export const CV_PDF_PATH = '/cv/amir-eslamdoust.pdf';
+export const PORTRAIT_PATH = '/portraits/amir.jpg';
 export const THEME_STORAGE_KEY = 'ae-portfolio-theme';
+export const RELEASE_RUN_BEST_KEY = 'ae-release-run-best';

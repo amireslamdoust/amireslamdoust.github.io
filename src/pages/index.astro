@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { ReleaseRun } from '@features/release-run/ReleaseRun';
 import { contentQuery } from '@features/cv/content-query-facade';
 import {
   ABOUT_PARAGRAPHS,
@@ -9,7 +10,7 @@ import {
   LANGUAGES_LINE,
   POSITIONING,
 } from '@content/site-content';
-import { CV_PDF_PATH, withBase } from '@shared/lib/paths';
+import { CV_PDF_PATH, PORTRAIT_PATH, withBase } from '@shared/lib/paths';
 
 const identity = contentQuery.identity();
 const work = contentQuery.caseStudySummaries();
@@ -25,31 +26,70 @@ const education = contentQuery.education();
       <div class="atmosphere__wash"></div>
       <div class="atmosphere__grain"></div>
     </div>
+    <div class="atmosphere__grid" aria-hidden="true"></div>
     <div class="container hero__content reveal">
-      <p class="section__eyebrow">{identity.location} · {identity.experienceYearsLabel}</p>
-      <h1 class="hero__name">{identity.fullName}</h1>
-      <p class="hero__role">{identity.roleLine}</p>
-      <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
-      <p class="hero__meta">{POSITIONING}</p>
-      <div class="cluster">
-        <a class="btn btn--primary" href={`mailto:${identity.contact.email}`}>Email</a>
-        <a class="btn btn--ghost" href={withBase('cv')}>View CV</a>
-        <a class="btn btn--ghost" href={withBase(CV_PDF_PATH.replace(/^\//, ''))}>Download PDF</a>
-        <a class="btn btn--ghost" href={identity.contact.linkedIn} rel="noopener noreferrer" target="_blank">LinkedIn</a>
-        <span class="kbd no-print" aria-hidden="true">⌘K</span>
+      <div class="hero__layout">
+        <div class="hero__intro">
+          <p class="section__eyebrow">{identity.location} · {identity.experienceYearsLabel}</p>
+          <h1 class="hero__name">{identity.fullName}</h1>
+          <p class="hero__role">{identity.roleLine}</p>
+        </div>
+        <figure class="portrait" data-portrait>
+          <img
+            class="portrait__img"
+            src={withBase(PORTRAIT_PATH.replace(/^\//, ''))}
+            alt="Portrait of Amir Eslamdoust"
+            width="864"
+            height="1152"
+          />
+          <span class="portrait__grade" aria-hidden="true"></span>
+          <span class="portrait__sheen" aria-hidden="true"></span>
+        </figure>
+        <div class="hero__actions">
+          <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
+          <p class="hero__meta">{POSITIONING}</p>
+          <div class="cluster">
+            <a class="btn btn--primary" href={`mailto:${identity.contact.email}`}>Email</a>
+            <a class="btn btn--ghost" href={withBase('cv')}>View CV</a>
+            <a class="btn btn--ghost" href={withBase(CV_PDF_PATH.replace(/^\//, ''))}>Download PDF</a>
+            <a class="btn btn--ghost" href={identity.contact.linkedIn} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <span class="kbd no-print" aria-hidden="true">⌘K</span>
+          </div>
+        </div>
+        <ul class="proof">
+          {
+            HIGHLIGHTS.map((item) => (
+              <li>
+                <span class="proof__label">{item.label}</span>
+                {item.detail}
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <ul class="proof">
-        {
-          HIGHLIGHTS.map((item) => (
-            <li>
-              <span class="proof__label">{item.label}</span>
-              {item.detail}
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </section>
+
+  <ReleaseRun client:visible />
+
+  <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      for (const frame of document.querySelectorAll<HTMLElement>('[data-portrait]')) {
+        frame.addEventListener('pointermove', (event) => {
+          const bounds = frame.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+          frame.style.setProperty('--tilt-y', `${x * 7}deg`);
+          frame.style.setProperty('--tilt-x', `${-y * 6}deg`);
+        });
+        frame.addEventListener('pointerleave', () => {
+          frame.style.setProperty('--tilt-y', '0deg');
+          frame.style.setProperty('--tilt-x', '0deg');
+        });
+      }
+    }
+  </script>
 
   <section id="work" class="section">
     <div class="container">

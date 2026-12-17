@@ -43,6 +43,5 @@ pnpm ci
 - No invented metrics
 - CV: HTML `/cv` + static PDF at `/cv/amir-eslamdoust.pdf`
 - Regenerate the PDF after CV copy changes with `pnpm cv:pdf` (production build, then Playwright Chromium prints `/cv`). The site serves the file from `public/cv/`; it is not rendered on request.
-- The public CV matches CV v3. It publishes the same email, LinkedIn, and GitHub links as the site. It does not publish a phone number.
 
 See `docs/adr/0001-stack.md` for the stack decision.

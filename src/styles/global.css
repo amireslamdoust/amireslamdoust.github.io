@@ -398,7 +398,46 @@ a:hover {
 .hero__content {
   position: relative;
   z-index: 1;
-  max-width: 46rem;
+  max-width: none;
+}
+
+.hero__layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.hero__intro,
+.hero__actions {
+  min-width: 0;
+}
+
+@media (min-width: 980px) {
+  .hero__layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 22rem);
+    grid-template-areas:
+      "intro portrait"
+      "actions portrait"
+      "proof proof";
+    column-gap: var(--space-7);
+    align-items: center;
+  }
+
+  .hero__intro {
+    grid-area: intro;
+  }
+
+  .portrait {
+    grid-area: portrait;
+  }
+
+  .hero__actions {
+    grid-area: actions;
+  }
+
+  .hero__layout > .proof {
+    grid-area: proof;
+  }
 }
 
 .hero__name {
@@ -436,7 +475,133 @@ a:hover {
 }
 
 .hero .cluster {
-  margin-bottom: var(--space-6);
+  margin-bottom: 0;
+}
+
+.portrait {
+  position: relative;
+  width: min(18rem, 78%);
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--motion-med) var(--ease-out);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 45%, transparent),
+    0 24px 70px color-mix(in oklab, black 42%, transparent),
+    0 0 48px color-mix(in oklab, var(--color-accent) 22%, transparent);
+}
+
+.portrait__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.2) contrast(1.05) saturate(1.05);
+  transition: filter var(--motion-med) var(--ease-out);
+}
+
+.portrait__grade,
+.portrait__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.portrait__grade {
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--color-accent) 55%, transparent), transparent 42%),
+    linear-gradient(340deg, color-mix(in oklab, var(--color-warm) 35%, transparent), transparent 50%);
+  mix-blend-mode: color;
+  opacity: 0.38;
+  transition: opacity var(--motion-med) var(--ease-out);
+}
+
+.portrait__sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in oklab, white 28%, transparent) 48%,
+    transparent 62%
+  );
+  opacity: 0.35;
+}
+
+.portrait:hover .portrait__img,
+.portrait:focus-within .portrait__img {
+  filter: grayscale(0) contrast(1.04);
+}
+
+.portrait:hover .portrait__grade,
+.portrait:focus-within .portrait__grade {
+  opacity: 0.12;
+}
+
+.atmosphere__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-ink) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-ink) 10%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 75% 20%, black 10%, transparent 68%);
+}
+
+.cv-identity {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.cv-identity__photo {
+  width: 4.75rem;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  flex: none;
+  object-fit: cover;
+  border-radius: 0.7rem;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.arcade__panel {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 52rem;
+}
+
+.arcade__stage {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #10131b;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 35%, var(--color-border));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 18%, transparent),
+    0 22px 60px color-mix(in oklab, black 35%, transparent);
+}
+
+.arcade__stage:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.arcade__stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.arcade__hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
 }
 
 .proof {
@@ -455,10 +620,19 @@ a:hover {
 
 .proof li {
   margin: 0;
-  padding-top: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
   border-top: 1px solid var(--color-border);
   font-size: 0.92rem;
   line-height: 1.45;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .proof li:hover {
+    border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
+  }
 }
 
 .proof__label {
@@ -535,6 +709,7 @@ a:hover {
 .work-grid {
   display: grid;
   gap: var(--space-5);
+  counter-reset: work;
 }
 
 @media (min-width: 800px) {
@@ -565,6 +740,15 @@ a:hover {
   );
   box-shadow: var(--shadow-2);
   transform: translateY(-2px);
+}
+
+.work-card::before {
+  content: counter(work, decimal-leading-zero);
+  counter-increment: work;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
 }
 
 .work-card__context {
@@ -739,8 +923,15 @@ a:hover {
     width: 100%;
   }
 
+  .cv-identity__photo {
+    width: 16mm;
+    height: auto;
+    border-radius: 1.2mm;
+    box-shadow: none;
+  }
+
   .cv-page .hero__name {
-    font-size: 22pt !important;
+    font-size: 20pt !important;
     line-height: 1;
   }
 

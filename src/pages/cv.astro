@@ -7,7 +7,7 @@ import {
   KOLLEX_TITLE_LINE,
   LANGUAGES_LINE,
 } from '@content/site-content';
-import { CV_PDF_PATH, withBase } from '@shared/lib/paths';
+import { CV_PDF_PATH, PORTRAIT_PATH, withBase } from '@shared/lib/paths';
 
 const identity = contentQuery.identity();
 const experience = contentQuery.experience();
@@ -27,7 +27,15 @@ const education = contentQuery.education();
         <a class="btn btn--primary" href={withBase(CV_PDF_PATH.replace(/^\//, ''))}>Download PDF</a>
       </div>
 
-      <header>
+      <header class="cv-identity">
+        <img
+          class="cv-identity__photo"
+          src={withBase(PORTRAIT_PATH.replace(/^\//, ''))}
+          alt="Portrait of Amir Eslamdoust"
+          width="720"
+          height="720"
+        />
+        <div>
         <h1 class="hero__name" style="font-size: clamp(2rem, 5vw, 3rem)">{identity.fullName}</h1>
         <p class="hero__role">{identity.roleLine}</p>
         <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
@@ -46,6 +54,7 @@ const education = contentQuery.education();
             {identity.contact.website.replace('https://', '')}
           </a>
         </p>
+        </div>
       </header>
 
       <h2>Summary</h2>

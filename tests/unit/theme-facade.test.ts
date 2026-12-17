@@ -11,12 +11,12 @@ class CaptureWriter {
 }
 
 describe('ThemeFacade', () => {
-  it('defaults to neutral light when storage is empty', () => {
+  it('defaults to neutral dark when storage is empty', () => {
     const facade = new ThemeFacade({
       storage: new MemoryStorageAdapter(),
       documentWriter: new CaptureWriter(),
     });
-    expect(facade.read()).toEqual({ brand: 'neutral', colorScheme: 'light' });
+    expect(facade.read()).toEqual({ brand: 'neutral', colorScheme: 'dark' });
   });
 
   it('persists brand and toggles color scheme', () => {
@@ -26,10 +26,10 @@ describe('ThemeFacade', () => {
       documentWriter: writer,
     });
 
-    expect(facade.setBrand('ink')).toEqual({ brand: 'ink', colorScheme: 'light' });
-    expect(writer.last).toEqual({ brand: 'ink', colorScheme: 'light' });
-    expect(facade.toggleColorScheme()).toEqual({ brand: 'ink', colorScheme: 'dark' });
-    expect(facade.read()).toEqual({ brand: 'ink', colorScheme: 'dark' });
+    expect(facade.setBrand('ink')).toEqual({ brand: 'ink', colorScheme: 'dark' });
+    expect(writer.last).toEqual({ brand: 'ink', colorScheme: 'dark' });
+    expect(facade.toggleColorScheme()).toEqual({ brand: 'ink', colorScheme: 'light' });
+    expect(facade.read()).toEqual({ brand: 'ink', colorScheme: 'light' });
   });
 
   it('recovers from corrupt storage JSON', () => {
@@ -39,6 +39,6 @@ describe('ThemeFacade', () => {
       storage,
       documentWriter: new CaptureWriter(),
     });
-    expect(facade.read()).toEqual({ brand: 'neutral', colorScheme: 'light' });
+    expect(facade.read()).toEqual({ brand: 'neutral', colorScheme: 'dark' });
   });
 });

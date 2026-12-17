@@ -51,21 +51,21 @@
   --grain-opacity: 0.045;
 }
 
-/* Neutral × dark */
+/* Neutral × dark — slate obsidian, the default editorial surface */
 [data-theme="neutral"][data-color-scheme="dark"] {
-  --color-bg: oklch(0.18 0.02 260);
-  --color-bg-elevated: oklch(0.22 0.02 260);
-  --color-surface: oklch(0.24 0.022 260);
-  --color-ink: oklch(0.95 0.01 95);
-  --color-muted: oklch(0.72 0.02 260);
-  --color-border: oklch(0.34 0.02 260);
-  --color-accent: oklch(0.78 0.1 230);
-  --color-accent-soft: oklch(0.3 0.05 230);
-  --color-warm: oklch(0.78 0.1 70);
-  --atmosphere-a: oklch(0.28 0.06 250);
-  --atmosphere-b: oklch(0.24 0.04 300);
-  --atmosphere-c: oklch(0.22 0.03 40);
-  --grain-opacity: 0.07;
+  --color-bg: oklch(0.155 0.022 262);
+  --color-bg-elevated: oklch(0.2 0.024 262);
+  --color-surface: oklch(0.225 0.026 258);
+  --color-ink: oklch(0.96 0.012 95);
+  --color-muted: oklch(0.76 0.02 250);
+  --color-border: oklch(0.32 0.025 260);
+  --color-accent: oklch(0.8 0.12 220);
+  --color-accent-soft: oklch(0.28 0.05 230);
+  --color-warm: oklch(0.78 0.11 70);
+  --atmosphere-a: oklch(0.28 0.07 240);
+  --atmosphere-b: oklch(0.24 0.05 280);
+  --atmosphere-c: oklch(0.2 0.04 40);
+  --grain-opacity: 0.08;
 }
 
 /* Ink × light — editorial high contrast */

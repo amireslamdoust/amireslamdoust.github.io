@@ -49,6 +49,19 @@ test.describe('portfolio smoke', () => {
     expect(overflows).toBe(false);
   });
 
+  test('portrait, headshot, and release game are present', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
+    await page.locator('#play').scrollIntoViewIfNeeded();
+    const play = page.getByRole('button', { name: 'Play' });
+    await expect(play).toBeVisible();
+    await play.click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.goto('/cv');
+    await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('+49');
+  });
+
   test('home has no serious axe violations', async ({ page }) => {
     await page.goto('/');
     const results = await new AxeBuilder({ page })
