@@ -4,6 +4,7 @@ import { ThemeControls } from '@features/theme/ThemeControls';
 import { CommandPalette } from '@features/command-palette/CommandPalette';
 import { MobileNav } from '@features/navigation/MobileNav';
 import { AMIR_IDENTITY } from '@domain/models/identity';
+import { META_DESCRIPTION } from '@content/site-content';
 import { SITE_URL, withBase, CV_PDF_PATH } from '@shared/lib/paths';
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 
 const {
   title = `${AMIR_IDENTITY.fullName} — ${AMIR_IDENTITY.roleLine}`,
-  description = 'Senior Frontend / Full-Stack engineer in Berlin. Design systems, frontend platforms, and AI-agent developer tooling.',
+  description = META_DESCRIPTION,
   ogType = 'website',
 } = Astro.props;
 
@@ -130,7 +131,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
       },
       email: AMIR_IDENTITY.contact.email,
       url: SITE_URL,
-      sameAs: [AMIR_IDENTITY.contact.linkedIn, 'https://github.com/amireslamdoust'],
+      sameAs: [AMIR_IDENTITY.contact.linkedIn, AMIR_IDENTITY.contact.github],
     })} />
   </head>
   <body class="theme-crossfade">
@@ -139,7 +140,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
       <div class="container site-header__inner">
         <a class="brand" href={withBase('')}>
           <span class="brand__mono" aria-hidden="true">{AMIR_IDENTITY.monogram}</span>
-          <span>{AMIR_IDENTITY.fullName}</span>
+          <span class="brand__name">{AMIR_IDENTITY.fullName}</span>
         </a>
         <nav class="nav nav--desktop" aria-label="Primary">
           <a href={withBase('#work')}>Work</a>
@@ -159,7 +160,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
+    <footer class="site-footer no-print">
       <div class="container stack">
         <div class="cluster">
           <a href={`mailto:${AMIR_IDENTITY.contact.email}`}>{AMIR_IDENTITY.contact.email}</a>

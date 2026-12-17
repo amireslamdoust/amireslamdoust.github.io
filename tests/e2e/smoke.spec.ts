@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+const identityEmail = 'amireslamdoust@gmail.com';
+
 test.describe('portfolio smoke', () => {
   test('home exposes recruiter path', async ({ page }) => {
     await page.goto('/');
@@ -16,6 +18,35 @@ test.describe('portfolio smoke', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.goto('/work/ai-agent-tooling');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('cv matches the public positioning', async ({ page }) => {
+    await page.goto('/cv');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Amir Eslamdoust',
+    );
+    await expect(page.locator('body')).toContainText('Senior Frontend Engineer');
+    await expect(page.locator('body')).toContainText('Frontend Tech Lead');
+    await expect(page.locator('body')).toContainText('5–8 engineers');
+    await expect(page.locator('body')).toContainText(identityEmail);
+    await expect(page.locator('body')).not.toContainText('+49');
+    await expect(page.locator('body')).not.toContainText('4–5');
+    await expect(page.locator('body')).toContainText('BSc Information Technology');
+    const pdf = await page.request.get('/cv/amir-eslamdoust.pdf');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type'] ?? '').toContain('pdf');
+  });
+
+  test('mobile home does not overflow horizontally', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Tech Lead').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'View CV' }).first()).toBeVisible();
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(overflows).toBe(false);
   });
 
   test('home has no serious axe violations', async ({ page }) => {

@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "cv:pdf": "pnpm build && node scripts/render-cv-pdf.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint src scripts tests --max-warnings=0",

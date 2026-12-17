@@ -1,6 +1,8 @@
 export interface ContactLinks {
   readonly email: string;
   readonly linkedIn: string;
+  readonly github: string;
+  readonly website: string;
 }
 
 export interface PersonIdentity {
@@ -15,11 +17,13 @@ export interface PersonIdentity {
 export const AMIR_IDENTITY = {
   fullName: 'Amir Eslamdoust',
   monogram: 'AE',
-  roleLine: 'Senior Frontend / Full-Stack Engineer',
+  roleLine: 'Tech Lead · Frontend & Full-Stack (TypeScript, React, Node.js)',
   location: 'Berlin, Germany',
-  experienceYearsLabel: '12 years experience',
+  experienceYearsLabel: '12 years',
   contact: {
     email: 'amireslamdoust@gmail.com',
     linkedIn: 'https://linkedin.com/in/amireslamdoust',
+    github: 'https://github.com/amireslamdoust',
+    website: 'https://amireslamdoust.github.io',
   },
 } as const satisfies PersonIdentity;

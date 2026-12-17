@@ -3,6 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { contentQuery } from '@features/cv/content-query-facade';
 import {
   ABOUT_PARAGRAPHS,
+  CERTIFICATION,
+  HIGHLIGHTS,
+  KOLLEX_TITLE_LINE,
   LANGUAGES_LINE,
   POSITIONING,
 } from '@content/site-content';
@@ -26,6 +29,7 @@ const education = contentQuery.education();
       <p class="section__eyebrow">{identity.location} · {identity.experienceYearsLabel}</p>
       <h1 class="hero__name">{identity.fullName}</h1>
       <p class="hero__role">{identity.roleLine}</p>
+      <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
       <p class="hero__meta">{POSITIONING}</p>
       <div class="cluster">
         <a class="btn btn--primary" href={`mailto:${identity.contact.email}`}>Email</a>
@@ -34,6 +38,16 @@ const education = contentQuery.education();
         <a class="btn btn--ghost" href={identity.contact.linkedIn} rel="noopener noreferrer" target="_blank">LinkedIn</a>
         <span class="kbd no-print" aria-hidden="true">⌘K</span>
       </div>
+      <ul class="proof">
+        {
+          HIGHLIGHTS.map((item) => (
+            <li>
+              <span class="proof__label">{item.label}</span>
+              {item.detail}
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -42,7 +56,7 @@ const education = contentQuery.education();
       <p class="section__eyebrow">Selected work</p>
       <h2 class="section__title">Systems over screenshots</h2>
       <p class="section__lead">
-        Three case studies: a shared frontend platform, internal AI-agent tooling with a review gate, and solo SaaS delivery with Stripe — described without private product names or employer UI.
+        Checkout and the shared platform, internal AI-agent tooling with a review gate, and solo SaaS with Stripe. No private product names, no employer UI.
       </p>
       <div class="work-grid">
         {
@@ -66,7 +80,7 @@ const education = contentQuery.education();
   <section id="about" class="section">
     <div class="container prose">
       <p class="section__eyebrow">About</p>
-      <h2 class="section__title">Design systems, platforms, agents</h2>
+      <h2 class="section__title">Scope, stated plainly</h2>
       {ABOUT_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
       <p>{LANGUAGES_LINE}</p>
     </div>
@@ -104,7 +118,7 @@ const education = contentQuery.education();
             Talk: “{speaking.title},” {speaking.event} {speaking.year}
           </li>
           <li>
-            Certification: Datadog — Beyond Collection: Building Observability with Logs
+            Certification: {CERTIFICATION.issuer} — {CERTIFICATION.name}
           </li>
           <li>
             {education.degree}, {education.school}, {education.years}
