@@ -27,3 +27,14 @@ export interface SkillGroup {
   readonly label: string;
   readonly items: readonly string[];
 }
+
+export interface Highlight {
+  readonly id: string;
+  readonly label: string;
+  readonly detail: string;
+}
+
+export interface CertificationEntry {
+  readonly issuer: string;
+  readonly name: string;
+}

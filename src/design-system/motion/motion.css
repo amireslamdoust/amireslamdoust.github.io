@@ -36,4 +36,11 @@
   .reveal {
     animation: none;
   }
+
+  .portrait,
+  .portrait__img,
+  .portrait__grade {
+    transition: none;
+    transform: none;
+  }
 }

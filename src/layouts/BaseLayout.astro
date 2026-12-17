@@ -1,10 +1,11 @@
 ---
 import '../styles/global.css';
 import { ThemeControls } from '@features/theme/ThemeControls';
-import { CommandPalette } from '@features/command-palette/CommandPalette';
+import { ConsentBanner } from '@features/analytics/ConsentBanner';
 import { MobileNav } from '@features/navigation/MobileNav';
 import { AMIR_IDENTITY } from '@domain/models/identity';
-import { SITE_URL, withBase, CV_PDF_PATH } from '@shared/lib/paths';
+import { META_DESCRIPTION } from '@content/site-content';
+import { SITE_URL, withBase, CV_PDF_PATH, PORTRAIT_PATH } from '@shared/lib/paths';
 
 interface Props {
   title?: string;
@@ -14,37 +15,17 @@ interface Props {
 
 const {
   title = `${AMIR_IDENTITY.fullName} — ${AMIR_IDENTITY.roleLine}`,
-  description = 'Senior Frontend / Full-Stack engineer in Berlin. Design systems, frontend platforms, and AI-agent developer tooling.',
+  description = META_DESCRIPTION,
   ogType = 'website',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
 const year = new Date().getFullYear();
-const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="neutral" data-color-scheme="light">
+<html lang="en" data-theme="neutral" data-color-scheme="dark">
   <head>
-    {
-      gaMeasurementId ? (
-        <>
-          <script
-            is:inline
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-          />
-          <script is:inline define:vars={{ gaMeasurementId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(...args) {
-              dataLayer.push(args);
-            }
-            gtag('js', new Date());
-            gtag('config', gaMeasurementId);
-          </script>
-        </>
-      ) : null
-    }
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
@@ -65,34 +46,19 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
     <link rel="sitemap" href={withBase('sitemap.xml')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      href={withBase('fonts/sora-latin-400-normal.woff2')}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href={withBase('fonts/fraunces-latin-600-normal.woff2')}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href={withBase('fonts/ibm-plex-mono-latin-400-normal.woff2')}
-      as="font"
-      type="font/woff2"
-      crossorigin
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
     />
     <script is:inline>
       (function () {
         try {
           const raw = localStorage.getItem('ae-portfolio-theme');
-          const state = raw ? JSON.parse(raw) : { brand: 'neutral', colorScheme: 'light' };
+          const state = raw ? JSON.parse(raw) : { brand: 'neutral', colorScheme: 'dark' };
           const brand = state && state.brand ? state.brand : 'neutral';
-          let scheme = state && state.colorScheme ? state.colorScheme : 'light';
+          let scheme = state && state.colorScheme ? state.colorScheme : 'dark';
           if (scheme === 'system') {
             scheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
@@ -101,7 +67,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
           document.documentElement.style.colorScheme = scheme;
         } catch {
           document.documentElement.dataset.theme = 'neutral';
-          document.documentElement.dataset.colorScheme = 'light';
+          document.documentElement.dataset.colorScheme = 'dark';
         }
       })();
     </script>
@@ -130,7 +96,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
       },
       email: AMIR_IDENTITY.contact.email,
       url: SITE_URL,
-      sameAs: [AMIR_IDENTITY.contact.linkedIn, 'https://github.com/amireslamdoust'],
+      sameAs: [AMIR_IDENTITY.contact.linkedIn, AMIR_IDENTITY.contact.github],
     })} />
   </head>
   <body class="theme-crossfade">
@@ -138,8 +104,14 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <header class="site-header no-print">
       <div class="container site-header__inner">
         <a class="brand" href={withBase('')}>
-          <span class="brand__mono" aria-hidden="true">{AMIR_IDENTITY.monogram}</span>
-          <span>{AMIR_IDENTITY.fullName}</span>
+          <img
+            class="brand__avatar"
+            src={withBase(PORTRAIT_PATH.replace(/^\//, ''))}
+            alt=""
+            width="28"
+            height="28"
+          />
+          <span class="brand__name">{AMIR_IDENTITY.fullName}</span>
         </a>
         <nav class="nav nav--desktop" aria-label="Primary">
           <a href={withBase('#work')}>Work</a>
@@ -150,7 +122,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
           <a href={withBase('cv')}>CV</a>
         </nav>
         <div class="cluster site-header__actions">
-          <CommandPalette client:load />
+          <a class="header-cv" href={withBase('cv')}>CV</a>
           <ThemeControls client:load />
           <MobileNav client:load />
         </div>
@@ -159,7 +131,8 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
+    <ConsentBanner client:load />
+    <footer class="site-footer no-print">
       <div class="container stack">
         <div class="cluster">
           <a href={`mailto:${AMIR_IDENTITY.contact.email}`}>{AMIR_IDENTITY.contact.email}</a>

@@ -1,6 +1,6 @@
 # amireslamdoust.github.io
 
-Personal portfolio of **Amir Eslamdoust** — Senior Frontend / Full-Stack engineer in Berlin.
+Personal portfolio of **Amir Eslamdoust** — tech lead (TypeScript, React, Node.js) in Berlin. Official Kollex title: Senior Frontend Engineer, Frontend Tech Lead.
 
 Live: [https://amireslamdoust.github.io](https://amireslamdoust.github.io)
 
@@ -41,6 +41,7 @@ pnpm ci
 - No private product names
 - No phone number on the public site
 - No invented metrics
-- CV: HTML `/cv` + PDF at `/cv/amir-eslamdoust.pdf`
+- CV: HTML `/cv` + static PDF at `/cv/amir-eslamdoust.pdf`
+- Regenerate the PDF after CV copy changes with `pnpm cv:pdf` (production build, then Playwright Chromium prints `/cv`). The site serves the file from `public/cv/`; it is not rendered on request.
 
 See `docs/adr/0001-stack.md` for the stack decision.

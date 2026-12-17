@@ -23,6 +23,13 @@ function buildDefaultCommands(): readonly CommandDefinition[] {
       href: '/',
     },
     {
+      id: 'nav-play',
+      label: 'City journey',
+      group: 'navigate',
+      keywords: ['city', 'drive', 'play'],
+      href: '/#hero',
+    },
+    {
       id: 'nav-work',
       label: 'Selected work',
       group: 'navigate',

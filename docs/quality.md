@@ -7,6 +7,7 @@
 - `pnpm build` — static Astro output
 - CI + Deploy workflows on `main`
 - Playwright smoke + axe (`pnpm test:e2e` after `pnpm build`)
+- `pnpm cv:pdf` — rebuilds the site and overwrites `public/cv/amir-eslamdoust.pdf` from the `/cv` page. Commit that file with CV copy changes. The live download is the static file.
 
 ## Manual / follow-up
 

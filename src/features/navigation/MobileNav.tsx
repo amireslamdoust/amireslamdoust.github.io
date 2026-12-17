@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { withBase } from '@shared/lib/paths';
 
 const LINKS = [
@@ -44,26 +45,33 @@ export function MobileNav() {
         </span>
       </button>
 
-      {open ? (
-        <div className="mobile-nav__scrim" role="presentation" onClick={() => setOpen(false)}>
-          <nav
-            id={panelId}
-            className="mobile-nav__panel"
-            aria-label="Mobile"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={withBase(link.href)}
-                onClick={() => setOpen(false)}
+      {open
+        ? createPortal(
+            <div
+              className="mobile-nav__scrim"
+              role="presentation"
+              onClick={() => setOpen(false)}
+            >
+              <nav
+                id={panelId}
+                className="mobile-nav__panel"
+                aria-label="Mobile"
+                onClick={(event) => event.stopPropagation()}
               >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      ) : null}
+                {LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={withBase(link.href)}
+                    onClick={() => setOpen(false)}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

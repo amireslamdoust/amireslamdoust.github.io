@@ -35,7 +35,7 @@ export const THEME_DEFINITIONS = [
 
 export const DEFAULT_THEME_STATE: ThemeState = {
   brand: 'neutral',
-  colorScheme: 'light',
+  colorScheme: 'dark',
 };
 
 export function isBrandThemeId(value: string): value is BrandThemeId {
