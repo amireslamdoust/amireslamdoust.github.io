@@ -25,6 +25,8 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
 ---
 
 <BaseLayout>
+  <div class="split">
+  <div class="split__copy">
   <section id="hero" class="hero section">
     <div class="atmosphere" aria-hidden="true">
       <div class="atmosphere__wash"></div>
@@ -52,11 +54,22 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
         <div class="hero__actions">
           <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
           <p class="hero__meta">{POSITIONING}</p>
+          <nav class="section-index" aria-label="On this page">
+            <a href="#kollex" data-section-link="kollex"><span>01</span> Kollex</a>
+            <a href="#work" data-section-link="work"><span>02</span> Work</a>
+            <a href="#experience" data-section-link="experience"><span>03</span> Experience</a>
+            <a href="#skills" data-section-link="skills"><span>04</span> Skills</a>
+            <a href="#contact" data-section-link="contact"><span>05</span> Contact</a>
+          </nav>
           <div class="cluster">
             <a class="btn btn--primary" href={cvHref}>View CV</a>
-            <a class="btn btn--ghost" href="#work">Selected Work</a>
-            <a class="btn btn--ghost" href="#drive">Interactive 3D Drive</a>
+            <a class="btn btn--ghost" href={pdfHref}>Download PDF</a>
           </div>
+          <ul class="stat-row">
+            <li><strong>12</strong> Years</li>
+            <li><strong>5,000+</strong> B2B customers</li>
+            <li><strong>6</strong> Web apps</li>
+          </ul>
         </div>
       </div>
       <div id="about" class="prose" style="margin-top: var(--space-5)">
@@ -64,8 +77,6 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       </div>
     </div>
   </section>
-
-  <CityJourney client:load />
 
   <section id="kollex" class="section">
     <div class="container">
@@ -183,6 +194,11 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       </div>
     </div>
   </section>
+  </div>
+  <aside class="split__stage">
+    <CityJourney client:load />
+  </aside>
+  </div>
 
   <script>
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

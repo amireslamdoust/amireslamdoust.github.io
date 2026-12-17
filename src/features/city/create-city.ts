@@ -3,6 +3,7 @@ import {
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -16,6 +17,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   Object3D,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PointLight,
@@ -24,37 +26,36 @@ import {
   RepeatWrapping,
   Scene,
   SphereGeometry,
+  SpotLight,
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
 } from 'three';
 
-const PATH_LENGTH = 220;
+const PATH_LENGTH = 210;
 
 export interface CityScene {
   update: (progress: number, steer: number, boosting: boolean, dt: number) => void;
   resize: (width: number, height: number) => void;
   setScheme: (scheme: 'light' | 'dark') => void;
-  stars: () => number;
   dispose: () => void;
 }
 
 interface ConeState {
   mesh: Mesh;
-  knocked: boolean;
-  spin: number;
+  wobble: number;
 }
 
-interface StarState {
+interface Puff {
   mesh: Mesh;
-  taken: boolean;
-  baseY: number;
+  life: number;
+  active: boolean;
 }
 
 function routePoint(t: number): { x: number; z: number } {
   const clamped = Math.min(1, Math.max(0, t));
   return {
-    x: Math.sin(clamped * Math.PI * 2) * 7,
+    x: Math.sin(clamped * Math.PI * 1.5) * 5.5,
     z: -clamped * PATH_LENGTH,
   };
 }
@@ -69,16 +70,13 @@ function windowTexture(mode: 'day' | 'night'): CanvasTexture {
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   if (!context) return texture;
-  context.fillStyle = mode === 'day' ? '#d7e7f4' : '#243044';
+  context.fillStyle = mode === 'day' ? '#f4efe4' : '#1c2433';
   context.fillRect(0, 0, 64, 96);
   for (let y = 6; y < 96; y += 12) {
     for (let x = 5; x < 64; x += 9) {
       const lit = ((x * 13 + y * 7) % 10) > 3;
-      if (mode === 'day') {
-        context.fillStyle = lit ? '#f4fbff' : '#b7c9d8';
-      } else {
-        context.fillStyle = lit ? ((x + y) % 16 > 8 ? '#ffd7a1' : '#9ad7ff') : '#1a2433';
-      }
+      if (mode === 'day') context.fillStyle = lit ? '#fffaf2' : '#d9cbb8';
+      else context.fillStyle = lit ? ((x + y) % 16 > 8 ? '#ffbf6b' : '#7ee0ff') : '#121820';
       context.fillRect(x, y, 5, 7);
     }
   }
@@ -86,7 +84,7 @@ function windowTexture(mode: 'day' | 'night'): CanvasTexture {
   return texture;
 }
 
-function labelTexture(label: string): CanvasTexture {
+function signTexture(label: string): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 96;
@@ -94,13 +92,10 @@ function labelTexture(label: string): CanvasTexture {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   if (!context) return texture;
-  context.fillStyle = '#101820';
+  context.fillStyle = '#1b140f';
   context.fillRect(0, 0, 256, 96);
-  context.strokeStyle = '#7ddef2';
-  context.lineWidth = 8;
-  context.strokeRect(6, 6, 244, 84);
-  context.fillStyle = '#f4f1ea';
-  context.font = '700 42px sans-serif';
+  context.fillStyle = '#f6efe4';
+  context.font = '700 40px sans-serif';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillText(label, 128, 50);
@@ -111,12 +106,7 @@ function labelTexture(label: string): CanvasTexture {
 export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   } catch {
     return null;
   }
@@ -127,200 +117,248 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  renderer.setClearColor(new Color('#07101c'), 1);
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
 
   const scene = new Scene();
-  scene.fog = new Fog('#07101c', 18, 78);
-  scene.background = new Color('#07101c');
+  scene.fog = new Fog('#0c1220', 16, 70);
+  scene.background = new Color('#0c1220');
+  const camera = new PerspectiveCamera(32, 1, 0.1, 160);
 
-  const camera = new PerspectiveCamera(48, 1, 0.1, 180);
-
-  const hemi = new HemisphereLight('#b9d4ff', '#1a120c', 0.85);
+  const hemi = new HemisphereLight('#d7e6ff', '#2a2118', 0.7);
   scene.add(hemi);
-  const sun = new DirectionalLight('#fff1d6', 1.15);
-  sun.position.set(18, 26, 8);
-  scene.add(sun);
-  const sunBody = new Mesh(
-    new SphereGeometry(2.4, 20, 14),
-    new MeshStandardMaterial({ color: '#ffe7a3', emissive: '#ffd56a', emissiveIntensity: 1.3 }),
-  );
-  sunBody.position.set(22, 16, -36);
-  scene.add(sunBody);
+  const sun = new DirectionalLight('#ffe6b0', 1.4);
+  sun.position.set(16, 24, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 48;
+  sun.shadow.camera.left = -16;
+  sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16;
+  sun.shadow.camera.bottom = -16;
+  sun.shadow.bias = -0.0008;
+  scene.add(sun, sun.target);
 
   const dayWindows = windowTexture('day');
   const nightWindows = windowTexture('night');
-  const facade = new MeshStandardMaterial({ map: nightWindows, color: '#ffffff', roughness: 0.72 });
-  const roadMat = new MeshStandardMaterial({ color: '#1a2333', roughness: 0.9 });
-  const groundMat = new MeshStandardMaterial({ color: '#121a28', roughness: 1 });
-  const paint = new MeshStandardMaterial({ color: '#3c7dff', roughness: 0.38, metalness: 0.08 });
-  const glass = new MeshStandardMaterial({ color: '#8ec9e6', roughness: 0.18, metalness: 0.15 });
-  const dark = new MeshStandardMaterial({ color: '#14181f', roughness: 0.5 });
-  const leaf = new MeshStandardMaterial({ color: '#2f8f5b', roughness: 0.8 });
-  const trunk = new MeshStandardMaterial({ color: '#6b4a2f', roughness: 0.9 });
-  const emissive = new MeshStandardMaterial({ color: '#9be7ff', emissive: '#7ddef2', emissiveIntensity: 1.4, roughness: 0.4 });
-  const lamp = new MeshStandardMaterial({ color: '#ffe1a8', emissive: '#ffd27a', emissiveIntensity: 1.6 });
-  const starMat = new MeshStandardMaterial({ color: '#ffe08a', emissive: '#ffbf47', emissiveIntensity: 0.8, roughness: 0.35 });
-  const coneMat = new MeshStandardMaterial({ color: '#ff7a3c', roughness: 0.55 });
+  const facade = new MeshStandardMaterial({ map: nightWindows, color: '#ffffff', roughness: 0.78 });
+  const groundMat = new MeshStandardMaterial({ color: '#1a1e28', roughness: 1 });
+  const roadMat = new MeshStandardMaterial({ color: '#2a303a', roughness: 0.92 });
+  const paint = new MeshStandardMaterial({ color: '#ef5d3a', roughness: 0.42 });
+  const glass = new MeshStandardMaterial({ color: '#d7f3ff', roughness: 0.15, metalness: 0.05 });
+  const rubber = new MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.7 });
+  const cream = new MeshStandardMaterial({ color: '#f4efe6', roughness: 0.55 });
+  const leaf = new MeshStandardMaterial({ color: '#2f9d57', roughness: 0.85 });
+  const trunk = new MeshStandardMaterial({ color: '#8a5a32', roughness: 0.9 });
+  const lampMat = new MeshStandardMaterial({ color: '#ffe1a8', emissive: '#ffc56a', emissiveIntensity: 1.4 });
+  const coneMat = new MeshStandardMaterial({ color: '#ff7a2f', roughness: 0.5 });
+  const dash = new MeshStandardMaterial({ color: '#f7f4ee', roughness: 0.45 });
 
-  const ground = new Mesh(new PlaneGeometry(160, 320), groundMat);
+  const ground = new Mesh(new PlaneGeometry(180, 300), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, 0, -PATH_LENGTH / 2);
+  ground.receiveShadow = true;
   scene.add(ground);
 
-  const road = new Mesh(new BoxGeometry(8.2, 0.08, PATH_LENGTH + 24), roadMat);
-  road.position.set(0, 0.04, -PATH_LENGTH / 2 + 6);
+  const road = new Mesh(new BoxGeometry(7.4, 0.06, PATH_LENGTH + 20), roadMat);
+  road.position.set(0, 0.03, -PATH_LENGTH / 2 + 4);
+  road.receiveShadow = true;
   scene.add(road);
 
-  const dash = new MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.5 });
-  for (let z = 8; z > -PATH_LENGTH; z -= 4.2) {
-    const x = Math.sin((-z / PATH_LENGTH) * Math.PI * 2) * 7;
-    const mark = new Mesh(new BoxGeometry(0.16, 0.02, 1.3), dash);
-    mark.position.set(x, 0.09, z);
+  for (let z = 6; z > -PATH_LENGTH; z -= 3.6) {
+    const x = Math.sin((-z / PATH_LENGTH) * Math.PI * 1.5) * 5.5;
+    const mark = new Mesh(new BoxGeometry(0.14, 0.02, 1.05), dash);
+    mark.position.set(x, 0.07, z);
+    mark.receiveShadow = true;
     scene.add(mark);
+    if (Math.round(z) % 11 === 0) {
+      const bump = new Mesh(new BoxGeometry(6.2, 0.05, 0.28), cream);
+      bump.position.set(x, 0.08, z + 1.4);
+      bump.receiveShadow = true;
+      scene.add(bump);
+    }
   }
 
   const buildingGeo = new BoxGeometry(1, 1, 1);
   buildingGeo.translate(0, 0.5, 0);
-  const buildings = new InstancedMesh(buildingGeo, facade, 70);
+  const buildings = new InstancedMesh(buildingGeo, facade, 56);
+  buildings.receiveShadow = true;
+  buildings.castShadow = true;
   const dummy = new Object3D();
-  let instance = 0;
-  for (let index = 0; index < 70; index += 1) {
-    const t = (index % 35) / 34;
-    const side = index < 35 ? -1 : 1;
+  const palette = ['#e7b089', '#f3e2c8', '#d86b52', '#efd27a', '#8fbfa3', '#f0c2ae'];
+  for (let index = 0; index < 56; index += 1) {
+    const t = (index % 28) / 27;
+    const side = index < 28 ? -1 : 1;
     const point = routePoint(t);
-    const height = 2.2 + ((index * 17) % 9) * 0.55;
-    const depth = 2.4 + (index % 3);
-    dummy.position.set(point.x + side * (7.5 + (index % 4)), 0, point.z);
-    dummy.scale.set(2.2 + (index % 3) * 0.4, height, depth);
-    dummy.rotation.y = side * 0.04;
+    const height = 1.6 + ((index * 13) % 8) * 0.42;
+    dummy.position.set(point.x + side * (6.2 + (index % 3) * 1.3), 0, point.z + ((index % 5) - 2));
+    dummy.scale.set(1.8 + (index % 3) * 0.35, height, 1.7 + (index % 2));
+    dummy.rotation.y = side * 0.08;
     dummy.updateMatrix();
-    buildings.setMatrixAt(instance, dummy.matrix);
-    if (index % 5 === 0) buildings.setColorAt(instance, new Color('#c47a58'));
-    else if (index % 4 === 0) buildings.setColorAt(instance, new Color('#6ea8b0'));
-    else buildings.setColorAt(instance, new Color('#d5deea'));
-    instance += 1;
+    buildings.setMatrixAt(index, dummy.matrix);
+    buildings.setColorAt(index, new Color(palette[index % palette.length]));
   }
   if (buildings.instanceColor) buildings.instanceColor.needsUpdate = true;
   scene.add(buildings);
 
-  for (let t = 0.02; t < 1; t += 0.08) {
+  for (let t = 0.04; t < 0.98; t += 0.09) {
     const point = routePoint(t);
     for (const side of [-1, 1]) {
-      const pole = new Mesh(new CylinderGeometry(0.06, 0.08, 2.4, 6), dark);
-      pole.position.set(point.x + side * 4.4, 1.2, point.z);
-      const bulb = new Mesh(new BoxGeometry(0.28, 0.16, 0.28), lamp);
-      bulb.position.set(point.x + side * 4.4, 2.45, point.z);
+      const pole = new Mesh(new CylinderGeometry(0.05, 0.07, 2.1, 6), rubber);
+      pole.position.set(point.x + side * 4.1, 1.05, point.z);
+      pole.castShadow = true;
+      const bulb = new Mesh(new SphereGeometry(0.14, 8, 8), lampMat);
+      bulb.position.set(point.x + side * 4.1, 2.15, point.z);
       scene.add(pole, bulb);
-      if (side === 1 && t < 0.2) {
-        const treeTop = new Mesh(new ConeGeometry(0.7, 1.5, 6), leaf);
-        treeTop.position.set(point.x + side * 6.2, 1.7, point.z + 2);
-        const treeTrunk = new Mesh(new CylinderGeometry(0.12, 0.16, 0.7, 6), trunk);
-        treeTrunk.position.set(point.x + side * 6.2, 0.35, point.z + 2);
-        scene.add(treeTop, treeTrunk);
-      }
+      const tree = new Group();
+      const stem = new Mesh(new CylinderGeometry(0.1, 0.14, 0.55, 6), trunk);
+      stem.position.y = 0.28;
+      const top = new Mesh(new SphereGeometry(0.55, 8, 7), leaf);
+      top.position.y = 0.95;
+      tree.add(stem, top);
+      tree.position.set(point.x + side * 6.4, 0, point.z + 1.6);
+      tree.traverse((child) => {
+        const mesh = child as Mesh;
+        if (mesh.isMesh) {
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      scene.add(tree);
     }
   }
 
-  const labels = ['KOLLEX', 'LENDIS', 'BOOKING', 'PARAND', 'EUROPE'];
+  const labels = ['START', 'KOLLEX', 'WORK', 'CAREER', 'SKILLS', 'CONTACT'];
+  const pads: { mesh: Mesh; material: MeshStandardMaterial; x: number; z: number }[] = [];
   labels.forEach((label, index) => {
     const t = index / (labels.length - 1);
     const point = routePoint(t);
     const arch = new Group();
-    const pillarGeo = new BoxGeometry(0.28, 2.6, 0.28);
-    const left = new Mesh(pillarGeo, emissive);
-    const right = new Mesh(pillarGeo, emissive);
-    left.position.set(-3.1, 1.3, 0);
-    right.position.set(3.1, 1.3, 0);
-    const beam = new Mesh(new BoxGeometry(6.6, 0.28, 0.28), emissive);
-    beam.position.y = 2.6;
-    const sign = new Mesh(
-      new BoxGeometry(2.4, 0.7, 0.08),
-      new MeshStandardMaterial({ map: labelTexture(label), roughness: 0.6 }),
+    const pillar = new BoxGeometry(0.22, 2.3, 0.22);
+    const wood = new MeshStandardMaterial({ color: '#f2d7b0', roughness: 0.7 });
+    const left = new Mesh(pillar, wood);
+    const right = new Mesh(pillar, wood);
+    left.position.set(-2.6, 1.15, 0);
+    right.position.set(2.6, 1.15, 0);
+    const beam = new Mesh(new BoxGeometry(5.6, 0.22, 0.22), wood);
+    beam.position.y = 2.3;
+    const board = new Mesh(
+      new BoxGeometry(2.2, 0.62, 0.08),
+      new MeshStandardMaterial({ map: signTexture(label), roughness: 0.6 }),
     );
-    sign.position.y = 2.15;
-    arch.add(left, right, beam, sign);
-    arch.position.set(point.x, 0, point.z - 9);
+    board.position.y = 1.85;
+    arch.add(left, right, beam, board);
+    arch.position.set(point.x, 0, point.z - 6);
+    arch.traverse((child) => {
+      const mesh = child as Mesh;
+      if (mesh.isMesh) mesh.castShadow = true;
+    });
     scene.add(arch);
 
-    for (let stripe = -1.2; stripe <= 1.2; stripe += 0.4) {
-      const band = new Mesh(new BoxGeometry(0.22, 0.02, 1.5), dash);
-      band.position.set(point.x + stripe, 0.1, point.z + 3.2);
+    const padMat = new MeshStandardMaterial({
+      color: '#7ee0ff',
+      emissive: '#49d0ff',
+      emissiveIntensity: 0.2,
+      roughness: 0.45,
+    });
+    const pad = new Mesh(new CircleGeometry(1.35, 20), padMat);
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(point.x, 0.075, point.z);
+    pad.receiveShadow = true;
+    scene.add(pad);
+    pads.push({ mesh: pad, material: padMat, x: point.x, z: point.z });
+
+    for (let stripe = -1.1; stripe <= 1.1; stripe += 0.38) {
+      const band = new Mesh(new BoxGeometry(0.18, 0.02, 1.2), dash);
+      band.position.set(point.x + stripe, 0.08, point.z + 2.4);
       scene.add(band);
     }
   });
 
   const cones: ConeState[] = [];
-  for (let index = 0; index < 14; index += 1) {
-    const t = 0.06 + index * 0.065;
-    const point = routePoint(t);
+  for (let index = 0; index < 10; index += 1) {
+    const point = routePoint(0.08 + index * 0.09);
     const side = index % 2 === 0 ? -1 : 1;
-    const mesh = new Mesh(new ConeGeometry(0.22, 0.48, 7), coneMat);
-    mesh.position.set(point.x + side * 2.15, 0.24, point.z);
+    const mesh = new Mesh(new ConeGeometry(0.2, 0.46, 7), coneMat);
+    mesh.position.set(point.x + side * 2.05, 0.23, point.z);
+    mesh.castShadow = true;
     scene.add(mesh);
-    cones.push({ mesh, knocked: false, spin: side });
+    cones.push({ mesh, wobble: side });
   }
 
-  const stars: StarState[] = [];
-  for (let index = 0; index < 8; index += 1) {
-    const t = 0.1 + index * 0.1;
-    const point = routePoint(t);
-    const mesh = new Mesh(new BoxGeometry(0.28, 0.28, 0.28), starMat);
-    mesh.position.set(point.x + (index % 2 === 0 ? 1.1 : -1.1), 0.9, point.z);
+  const puffs: Puff[] = [];
+  const puffGeo = new SphereGeometry(0.08, 6, 5);
+  const puffMat = new MeshStandardMaterial({ color: '#f7f1e8', transparent: true, opacity: 0.7 });
+  for (let index = 0; index < 18; index += 1) {
+    const mesh = new Mesh(puffGeo, puffMat);
+    mesh.visible = false;
     scene.add(mesh);
-    stars.push({ mesh, taken: false, baseY: 0.9 });
+    puffs.push({ mesh, life: 0, active: false });
   }
 
-  const dust = new Float32Array(90 * 3);
-  for (let index = 0; index < 90; index += 1) {
-    dust[index * 3] = (index % 10) - 5;
-    dust[index * 3 + 1] = (index % 7) * 0.4 + 0.4;
-    dust[index * 3 + 2] = -index * 2.4;
+  const dust = new Float32Array(70 * 3);
+  for (let index = 0; index < 70; index += 1) {
+    dust[index * 3] = (index % 9) - 4;
+    dust[index * 3 + 1] = 0.4 + (index % 5) * 0.35;
+    dust[index * 3 + 2] = -index * 2.8;
   }
   const dustGeo = new BufferGeometry();
   dustGeo.setAttribute('position', new Float32BufferAttribute(dust, 3));
-  const moteMaterial = new PointsMaterial({ color: '#d7f4ff', size: 0.08, transparent: true, opacity: 0.7 });
-  const motes = new Points(dustGeo, moteMaterial);
-  scene.add(motes);
+  const moteMaterial = new PointsMaterial({ color: '#ffe7bf', size: 0.07, transparent: true, opacity: 0.55 });
+  scene.add(new Points(dustGeo, moteMaterial));
 
   const car = new Group();
-  const body = new Mesh(new BoxGeometry(1.25, 0.42, 2.15), paint);
-  body.position.y = 0.5;
-    const cabin = new Mesh(new BoxGeometry(0.96, 0.34, 0.95), glass);
-  cabin.position.set(0, 0.86, -0.08);
-  const wheelGeo = new CylinderGeometry(0.24, 0.24, 0.2, 8);
+  const body = new Mesh(new BoxGeometry(1.15, 0.38, 2.05), paint);
+  body.position.y = 0.48;
+  body.castShadow = true;
+  const cabin = new Mesh(new BoxGeometry(0.92, 0.36, 0.95), glass);
+  cabin.position.set(0, 0.8, -0.05);
+  cabin.castShadow = true;
+  const wheelGeo = new CylinderGeometry(0.22, 0.22, 0.16, 10);
   wheelGeo.rotateZ(Math.PI / 2);
-  const wheels = [-1, 1].flatMap((x) =>
-    [-0.72, 0.72].map((z) => {
-      const wheel = new Mesh(wheelGeo, dark);
-      wheel.position.set(x * 0.62, 0.24, z);
-      return wheel;
-    }),
-  );
-  const headMat = new MeshStandardMaterial({ color: '#fff6d8', emissive: '#fff1c9', emissiveIntensity: 2 });
-  const brakeMat = new MeshStandardMaterial({ color: '#ff5a4a', emissive: '#ff2d2d', emissiveIntensity: 0.35 });
-  const headlights = [-0.38, 0.38].map((x) => {
-    const light = new Mesh(new BoxGeometry(0.18, 0.12, 0.08), headMat);
-    light.position.set(x, 0.52, -1.1);
-    return light;
-  });
-  const brakes = [-0.4, 0.4].map((x) => {
-    const light = new Mesh(new BoxGeometry(0.16, 0.12, 0.06), brakeMat);
-    light.position.set(x, 0.5, 1.08);
-    return light;
-  });
-  const steerWheel = new Mesh(new CylinderGeometry(0.12, 0.12, 0.04, 8), dark);
-  steerWheel.rotation.x = Math.PI / 2.4;
-  steerWheel.position.set(0.28, 0.78, -0.15);
-  const headGlow = new PointLight('#fff4cc', 0.55, 6);
-  headGlow.position.set(0, 0.5, -1.3);
-  car.add(body, cabin, steerWheel, headGlow, ...wheels, ...headlights, ...brakes);
+  const wheelSpots: { mesh: Mesh; front: boolean }[] = [];
+  for (const x of [-0.52, 0.52]) {
+    for (const z of [-0.68, 0.68]) {
+      const wheel = new Mesh(wheelGeo, rubber);
+      wheel.position.set(x, 0.22, z);
+      wheel.castShadow = true;
+      car.add(wheel);
+      wheelSpots.push({ mesh: wheel, front: z < 0 });
+    }
+  }
+  const brakeMat = new MeshStandardMaterial({ color: '#ff4d3a', emissive: '#ff2a22', emissiveIntensity: 0.25 });
+  for (const x of [-0.38, 0.38]) {
+    const brake = new Mesh(new BoxGeometry(0.16, 0.1, 0.06), brakeMat);
+    brake.position.set(x, 0.48, 1.02);
+    car.add(brake);
+    const head = new Mesh(
+      new BoxGeometry(0.16, 0.1, 0.06),
+      new MeshStandardMaterial({ color: '#fff6d2', emissive: '#fff1c2', emissiveIntensity: 1.5 }),
+    );
+    head.position.set(x, 0.5, -1.02);
+    car.add(head);
+  }
+  const headGlow = new SpotLight('#fff4cc', 0, 14, Math.PI / 6, 0.45, 1);
+  headGlow.position.set(0, 0.55, -1.05);
+  headGlow.target.position.set(0, 0.2, -8);
+  car.add(headGlow, headGlow.target);
+  const tail = new PointLight('#ff3b30', 0.2, 3.5);
+  tail.position.set(0, 0.5, 1.1);
+  car.add(body, cabin, tail);
   scene.add(car);
 
-  const look = new Vector3();
+  const sunOrb = new Mesh(
+    new SphereGeometry(1.8, 18, 14),
+    new MeshStandardMaterial({ color: '#ffe08a', emissive: '#ffb703', emissiveIntensity: 1.5 }),
+  );
+  sunOrb.position.set(18, 14, -28);
+  scene.add(sunOrb);
+
   let shown = 0;
-  let collected = 0;
   let clock = 0;
+  let scheme: 'light' | 'dark' = 'dark';
 
   const resize = (width: number, height: number) => {
     camera.aspect = width / Math.max(1, height);
@@ -328,63 +366,98 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     renderer.setSize(width, height, false);
   };
 
+  const setScheme = (next: 'light' | 'dark') => {
+    scheme = next;
+    const day = next === 'light';
+    const sky = day ? '#f6d7a8' : '#0b1020';
+    scene.background = new Color(day ? '#9ed4f2' : sky);
+    scene.fog = new Fog(day ? '#f3e0bf' : '#0b1020', day ? 22 : 14, day ? 90 : 62);
+    renderer.setClearColor(day ? '#9ed4f2' : '#0b1020', 1);
+    renderer.toneMappingExposure = day ? 1.18 : 1.02;
+    hemi.color.set(day ? '#fff1d0' : '#8ea4c8');
+    hemi.groundColor.set(day ? '#c4a574' : '#141018');
+    hemi.intensity = day ? 1.25 : 0.45;
+    sun.color.set(day ? '#ffe0a3' : '#9eb0c8');
+    sun.intensity = day ? 2.8 : 0.35;
+    sunOrb.visible = day;
+    groundMat.color.set(day ? '#e7c99a' : '#141820');
+    roadMat.color.set(day ? '#8d93a0' : '#242833');
+    leaf.color.set(day ? '#3aaa55' : '#1c6b42');
+    lampMat.emissiveIntensity = day ? 0.05 : 1.5;
+    headGlow.intensity = day ? 0 : 6;
+    tail.intensity = day ? 0.05 : 0.45;
+    facade.map = day ? dayWindows : nightWindows;
+    facade.needsUpdate = true;
+    for (const pad of pads) {
+      pad.material.color.set(day ? '#ffb46b' : '#49d6ff');
+      pad.material.emissive.set(day ? '#ff8a3d' : '#39c8ff');
+    }
+  };
+
   const update = (progress: number, steer: number, boosting: boolean, dt: number) => {
     const previous = shown;
-    shown += (Math.min(1, Math.max(0, progress)) - shown) * Math.min(1, dt * 5);
+    shown += (Math.min(1, Math.max(0, progress)) - shown) * Math.min(1, dt * 6);
     const point = routePoint(shown);
-    const next = routePoint(Math.min(1, shown + 0.01));
-    const yaw = Math.atan2(next.x - point.x, next.z - point.z);
-    const speed = Math.abs(shown - previous) / Math.max(dt, 0.001);
+    const ahead = routePoint(Math.min(1, shown + 0.012));
+    const yaw = Math.atan2(ahead.x - point.x, ahead.z - point.z);
+    const delta = shown - previous;
+    const speed = Math.abs(delta) / Math.max(dt, 0.001);
     clock += dt;
-    car.position.set(point.x + steer * 1.35, 0.04 + Math.sin(clock * 9) * 0.025 * (0.35 + Math.min(1, speed * 4)), point.z);
-    car.rotation.y = yaw + steer * 0.35;
-    car.rotation.z = -steer * 0.08;
-    const spin = (shown - previous) * PATH_LENGTH;
-    for (const wheel of wheels) wheel.rotation.x -= spin * 1.6;
-    steerWheel.rotation.z = -steer * 0.6;
-    brakeMat.emissiveIntensity = shown < previous ? 1.8 : 0.3;
-    headGlow.intensity = boosting ? 2.4 : 1.3;
+    const bounce = Math.sin(clock * (boosting ? 16 : 10)) * (0.02 + Math.min(0.05, speed * 0.4));
+    car.position.set(point.x + steer * 0.8, 0.02 + bounce, point.z);
+    car.rotation.y = yaw + steer * 0.45;
+    car.rotation.z = -steer * 0.12;
+    car.rotation.x = -Math.max(-0.12, Math.min(0.12, delta * 40));
+    const spin = delta * PATH_LENGTH * 1.7;
+    for (const wheel of wheelSpots) {
+      wheel.mesh.rotation.x -= spin;
+      if (wheel.front) wheel.mesh.rotation.y = -steer * 0.35;
+    }
+    brakeMat.emissiveIntensity = delta < -0.0004 ? 2.2 : scheme === 'dark' ? 0.45 : 0.15;
+    tail.intensity = delta < -0.0004 ? 1.4 : scheme === 'dark' ? 0.4 : 0.05;
 
-    const cam = routePoint(Math.max(0, shown - 0.035));
-    camera.position.lerp(new Vector3(cam.x * 0.55 + steer * 0.35, boosting ? 3.8 : 4.6, cam.z + 13), 1 - Math.pow(0.001, dt));
-    look.set(point.x, 1.1, point.z - 6);
-    camera.lookAt(look);
+    const camGoal = new Vector3(point.x + 7.2, 6.6, point.z + 8.4);
+    camera.position.lerp(camGoal, 1 - Math.pow(0.02, dt));
+    camera.lookAt(point.x, 0.7, point.z - 3.5);
+
+    sun.position.set(point.x + (scheme === 'light' ? 12 : 4), scheme === 'light' ? 18 : 10, point.z + 8);
+    sun.target.position.set(point.x, 0, point.z);
+    sunOrb.position.set(point.x + 16, 12, point.z - 18);
 
     for (const cone of cones) {
       const dx = cone.mesh.position.x - car.position.x;
       const dz = cone.mesh.position.z - car.position.z;
-      if (!cone.knocked && dx * dx + dz * dz < 1.7) {
-        cone.knocked = true;
-      }
-      if (cone.knocked && cone.mesh.rotation.z < 1.2) {
-        cone.mesh.rotation.z += dt * 3 * cone.spin;
-        cone.mesh.position.x += cone.spin * dt * 0.8;
-      }
+      const close = dx * dx + dz * dz < 2.4;
+      cone.mesh.rotation.z = close ? Math.sin(clock * 14) * 0.55 * cone.wobble : 0;
     }
 
-    for (const star of stars) {
-      if (star.taken) continue;
-      star.mesh.rotation.y += dt * 1.4;
-      star.mesh.position.y = star.baseY + Math.sin(clock * 2 + star.mesh.position.z) * 0.08;
-      const dx = star.mesh.position.x - car.position.x;
-      const dz = star.mesh.position.z - car.position.z;
-      if (dx * dx + dz * dz < 1.8) {
-        star.taken = true;
-        star.mesh.visible = false;
-        collected += 1;
+    for (const pad of pads) {
+      const dx = pad.x - car.position.x;
+      const dz = pad.z - car.position.z;
+      const near = dx * dx + dz * dz < 10;
+      pad.material.emissiveIntensity = near ? (scheme === 'light' ? 0.7 : 1.8) : scheme === 'light' ? 0.08 : 0.25;
+    }
+
+    if (speed > 0.15) {
+      const puff = puffs.find((item) => !item.active);
+      if (puff) {
+        puff.active = true;
+        puff.life = 0.45;
+        puff.mesh.visible = true;
+        puff.mesh.position.set(car.position.x, 0.2, car.position.z + 0.9);
+        puff.mesh.scale.setScalar(0.4);
       }
     }
-
-    const positions = dustGeo.getAttribute('position');
-    for (let index = 0; index < 90; index += 1) {
-      let z = positions.getZ(index) + dt * (boosting ? 8 : 1.5);
-      if (z > 6) z = -PATH_LENGTH;
-      positions.setZ(index, z);
+    for (const puff of puffs) {
+      if (!puff.active) continue;
+      puff.life -= dt;
+      puff.mesh.position.y += dt * 0.6;
+      puff.mesh.scale.setScalar(0.4 + (0.45 - puff.life));
+      if (puff.life <= 0) {
+        puff.active = false;
+        puff.mesh.visible = false;
+      }
     }
-    positions.needsUpdate = true;
-
-    moteMaterial.opacity = boosting ? 0.95 : 0.7;
-    moteMaterial.size = boosting ? 0.12 : 0.08;
 
     renderer.render(scene, camera);
   };
@@ -393,45 +466,18 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     renderer.dispose();
     scene.traverse((object: Object3D) => {
       const mesh = object as Mesh;
-      if (mesh.geometry) mesh.geometry.dispose();
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
       const material = mesh.material as Material | Material[] | undefined;
       if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
       else material?.dispose();
     });
-  };
-
-  const setScheme = (scheme: 'light' | 'dark') => {
-    const day = scheme === 'light';
-    const sky = day ? '#8ec8f5' : '#07101c';
-    scene.background = new Color(sky);
-    scene.fog = new Fog(day ? '#c5e4fb' : '#07101c', day ? 26 : 18, day ? 120 : 78);
-    renderer.setClearColor(sky, 1);
-    renderer.toneMappingExposure = day ? 1.22 : 1.05;
-    hemi.color.set(day ? '#fff4d8' : '#9eb6d8');
-    hemi.groundColor.set(day ? '#8eaa62' : '#1a120c');
-    hemi.intensity = day ? 1.45 : 0.72;
-    sun.color.set(day ? '#fff6c9' : '#c9d7ea');
-    sun.intensity = day ? 2.6 : 0.55;
-    sunBody.visible = day;
-    groundMat.color.set(day ? '#7eae62' : '#121a28');
-    roadMat.color.set(day ? '#6a7380' : '#1a2333');
-    dash.color.set(day ? '#f7f4ee' : '#d5d0c6');
-    leaf.color.set(day ? '#3cb564' : '#1f6a45');
-    lamp.emissiveIntensity = day ? 0.02 : 1.6;
-    emissive.emissiveIntensity = day ? 0.2 : 1.4;
-    headGlow.intensity = day ? 0.02 : 0.7;
-    facade.map = day ? dayWindows : nightWindows;
-    facade.needsUpdate = true;
+    dayWindows.dispose();
+    nightWindows.dispose();
   };
 
   setScheme('dark');
   update(0, 0, false, 0.016);
 
-  return {
-    update,
-    resize,
-    setScheme,
-    stars: () => collected,
-    dispose,
-  };
+  return { update, resize, setScheme, dispose };
 }

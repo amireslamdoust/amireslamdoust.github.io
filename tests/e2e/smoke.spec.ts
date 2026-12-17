@@ -49,34 +49,36 @@ test.describe('portfolio smoke', () => {
     expect(overflows).toBe(false);
   });
 
-  test('portfolio page and framed city drive', async ({ page }) => {
+  test('desktop split keeps the city beside the portfolio', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'Selected Work' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Interactive 3D Drive' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'View CV' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open command palette' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Reader view' })).toHaveCount(0);
-    await page.locator('#drive').scrollIntoViewIfNeeded();
-    await expect(page.locator('#drive .city-canvas')).toBeVisible();
-    await page.getByRole('button', { name: 'Kollex' }).click();
-    await expect(page.locator('.drive-card')).toContainText('Frontend Tech Lead');
-    await expect(page.locator('#experience')).toContainText('Parand');
-    await page.goto('/cv');
-    await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
-    await expect(page.locator('body')).not.toContainText('+49');
+    const box = await page.locator('.split__stage').boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(700);
+    expect(box?.x ?? 0).toBeGreaterThan(500);
+    await expect(page.locator('.city-canvas')).toBeVisible();
+    await page.getByRole('button', { name: '/kollex' }).click();
+    await expect(page.locator('#kollex')).toBeInViewport();
+    await page.getByRole('button', { name: /switch to light/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-color-scheme', 'light');
+    await expect(page.locator('#experience')).toContainText('5–8');
     expect(errors).toEqual([]);
   });
 
-  test('mobile drive controls stay inside the page', async ({ page }) => {
+  test('mobile uses a bottom car strip instead of the 3D stage', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.locator('#drive').scrollIntoViewIfNeeded();
-    await expect(page.getByRole('button', { name: 'Next stop' })).toBeVisible();
-    await page.getByRole('button', { name: 'Next stop' }).click();
+    await expect(page.locator('.mobile-road')).toBeVisible();
+    await expect(page.locator('.city-canvas')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Work' }).click();
+    await expect(page.locator('#work')).toBeInViewport();
     const overflows = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     );

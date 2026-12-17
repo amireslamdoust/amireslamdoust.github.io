@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { ThemeControls } from '@features/theme/ThemeControls';
+import { ConsentBanner } from '@features/analytics/ConsentBanner';
 import { MobileNav } from '@features/navigation/MobileNav';
 import { AMIR_IDENTITY } from '@domain/models/identity';
 import { META_DESCRIPTION } from '@content/site-content';
@@ -20,31 +21,11 @@ const {
 
 const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
 const year = new Date().getFullYear();
-const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 ---
 
 <!doctype html>
 <html lang="en" data-theme="neutral" data-color-scheme="dark">
   <head>
-    {
-      gaMeasurementId ? (
-        <>
-          <script
-            is:inline
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-          />
-          <script is:inline define:vars={{ gaMeasurementId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(...args) {
-              dataLayer.push(args);
-            }
-            gtag('js', new Date());
-            gtag('config', gaMeasurementId);
-          </script>
-        </>
-      ) : null
-    }
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
@@ -156,6 +137,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
           <a href={withBase('cv')}>CV</a>
         </nav>
         <div class="cluster site-header__actions">
+          <a class="header-cv" href={withBase('cv')}>CV</a>
           <ThemeControls client:load />
           <MobileNav client:load />
         </div>
@@ -164,6 +146,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <main id="main">
       <slot />
     </main>
+    <ConsentBanner client:load />
     <footer class="site-footer no-print">
       <div class="container stack">
         <div class="cluster">
