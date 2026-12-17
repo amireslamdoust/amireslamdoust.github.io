@@ -1,10 +1,10 @@
+body:has(.split) .site-footer {
+  display: none;
+}
+
 @media (min-width: 1024px) {
   body:has(.split) .site-header {
     display: none;
-  }
-
-  body:has(.split) .site-footer {
-    width: 42%;
   }
 
   .split {
@@ -28,7 +28,102 @@
 
   .split__copy .container,
   .split__copy .hero__content {
-    width: min(100% - 3rem, 36rem);
+    width: min(100% - 2.5rem, 36rem);
+  }
+
+  .split__copy .hero {
+    padding-block: 1.15rem 0.25rem;
+  }
+
+  .split__copy .fold {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    column-gap: 0.9rem;
+    row-gap: 0.55rem;
+    align-items: center;
+  }
+
+  .split__copy .fold .portrait {
+    grid-row: 1;
+    grid-column: 1;
+    width: 7.5rem;
+    margin: 0;
+    aspect-ratio: 3 / 4;
+  }
+
+  .split__copy .fold__id {
+    grid-row: 1;
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .split__copy .fold .hero__role,
+  .split__copy .fold .hero__meta,
+  .split__copy .fold .cluster {
+    grid-column: 1 / -1;
+  }
+
+  .split__copy .hero__name {
+    font-size: clamp(1.7rem, 2.2vw, 2.35rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin: 0.15rem 0 0;
+  }
+
+  .split__copy .work-grid,
+  .split__copy .proof,
+  .split__copy .skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .split__copy .work-card {
+    height: auto;
+    min-width: 0;
+  }
+
+  .split__copy .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .split__copy .stat-row strong {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  .split__copy .section {
+    padding-block: 2rem;
+  }
+
+  .split__copy .hero__role {
+    margin: 0;
+    max-width: none;
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+
+  .split__copy .hero__meta {
+    margin: 0;
+    max-width: 38rem;
+    font-size: 0.92rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .split__copy .fold .section__eyebrow {
+    margin-bottom: 0.35rem;
+  }
+
+  .split-credit {
+    margin: 0;
+    padding: 0.5rem 1.25rem 1.25rem;
+    color: var(--color-muted);
+    font-size: 0.78rem;
   }
 
   .split__stage {
@@ -58,7 +153,15 @@
   }
 
   body:has(.split) #main {
-    padding-bottom: 52px;
+    padding-bottom: 64px;
+  }
+
+  body:has(.split) .hero {
+    padding-block: 0.75rem 0.5rem;
+  }
+
+  body:has(.split) .portrait {
+    width: min(11.25rem, 58%);
   }
 
   .split__stage {
@@ -108,21 +211,23 @@
 }
 
 .stat-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
   margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .stat-row strong {
   display: block;
   color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  font-weight: 600;
 }
 
 .stage-shell {
@@ -198,32 +303,38 @@
 
 .mobile-road__car {
   position: absolute;
-  top: 8px;
-  width: 28px;
-  height: 14px;
+  top: 6px;
+  width: 40px;
+  height: 8px;
   margin-left: 8px;
-  border-radius: 4px 6px 4px 4px;
-  background: #3c7dff;
-  box-shadow: inset -6px 0 0 #163a86;
-}
-
-.mobile-road__car::before,
-.mobile-road__car::after {
-  content: "";
-  position: absolute;
-  bottom: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #111;
+  border-radius: 1px 6px 2px 2px;
+  background: #d3122a;
+  box-shadow:
+    2px 5px 0 -1px #111,
+    10px 5px 0 -1px #111,
+    24px 6px 0 -1px #111,
+    32px 6px 0 -1px #111;
 }
 
 .mobile-road__car::before {
-  left: 3px;
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -5px;
+  width: 10px;
+  height: 6px;
+  border: 1.5px solid #111;
+  border-bottom: 0;
 }
 
 .mobile-road__car::after {
-  right: 3px;
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 2px;
+  width: 8px;
+  height: 3px;
+  background: #111;
 }
 
 .mobile-road__dot {

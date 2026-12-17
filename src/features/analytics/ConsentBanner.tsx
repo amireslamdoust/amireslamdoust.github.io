@@ -1,22 +1,30 @@
 import { useEffect, useState } from 'react';
-import { loadGoogleAnalytics, readConsent, shouldShowBanner, CONSENT_KEY, type ConsentChoice } from './consent';
+import {
+  loadGoogleAnalytics,
+  readConsent,
+  resolveMeasurementId,
+  shouldShowBanner,
+  CONSENT_KEY,
+  type ConsentChoice,
+} from './consent';
 
-const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID as string | undefined;
+const measurementId = resolveMeasurementId(import.meta.env.PUBLIC_GA_MEASUREMENT_ID as string | undefined);
+const devPreview = import.meta.env.DEV;
 
 export function ConsentBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const choice = readConsent(localStorage);
-    if (choice === 'accepted' && measurementId) loadGoogleAnalytics(measurementId, document);
-    setVisible(shouldShowBanner(measurementId, choice));
+    if (choice === 'accepted') loadGoogleAnalytics(measurementId, document, devPreview);
+    setVisible(shouldShowBanner(measurementId, choice, devPreview));
   }, []);
 
-  if (!visible || !measurementId) return null;
+  if (!visible) return null;
 
   const choose = (choice: ConsentChoice) => {
     localStorage.setItem(CONSENT_KEY, choice);
-    if (choice === 'accepted') loadGoogleAnalytics(measurementId, document);
+    if (choice === 'accepted') loadGoogleAnalytics(measurementId, document, devPreview);
     setVisible(false);
   };
 

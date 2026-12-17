@@ -150,7 +150,7 @@ export function ReleaseRun() {
         context.fillStyle = 'rgba(16, 19, 27, 0.45)';
         context.fillRect(0, 0, width, height);
         context.fillStyle = '#f4f1ea';
-        context.font = '600 22px Sora, sans-serif';
+        context.font = '600 22px "Space Grotesk", sans-serif';
         context.textAlign = 'center';
         const label =
           state.phase === 'over'

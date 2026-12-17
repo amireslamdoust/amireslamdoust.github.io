@@ -1,38 +1,6 @@
 @import "../design-system/tokens/tokens.css";
 @import "../design-system/motion/motion.css";
 
-@font-face {
-  font-family: "Sora";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/sora-latin-400-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Sora";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/sora-latin-600-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Fraunces";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/fraunces-latin-600-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-}
-
 *,
 *::before,
 *::after {
@@ -133,7 +101,7 @@ a:hover {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   font-weight: 560;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1.15;
 }
 
@@ -421,7 +389,7 @@ a:hover {
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 7vw, 4.8rem);
   line-height: 0.95;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   font-weight: 620;
 }
 

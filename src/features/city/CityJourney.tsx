@@ -4,8 +4,10 @@ import { mountCity, type CityScene } from './create-city';
 import {
   DRIVE_STOPS,
   KEYBOARD_PROGRESS_PER_SECOND,
+  clamp01,
   nearestStation,
   progressAlongSections,
+  scrollForProgress,
 } from './route';
 
 function readScheme(): 'light' | 'dark' {
@@ -24,7 +26,6 @@ export function CityJourney() {
   const velocityRef = useRef(0);
   const boostRef = useRef(false);
   const [stop, setStop] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
   const [scheme, setScheme] = useState<'light' | 'dark'>('dark');
 
   useEffect(() => {
@@ -79,27 +80,45 @@ export function CityJourney() {
     setScheme(readScheme());
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys = new Set<string>();
+    let road = progressAlongSections(window.scrollY, sectionStarts(), maxScroll());
+    let drivingUntil = 0;
+
     const loop = (now: number) => {
       if (disposed) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000));
       last = now;
       const drive = driveRef.current;
       const cap = maxScroll();
-      const target = drive * KEYBOARD_PROGRESS_PER_SECOND * (boostRef.current ? 1.45 : 1) * cap;
-      const follow = drive === 0 ? 8 : 14;
-      velocityRef.current += (target - velocityRef.current) * Math.min(1, dt * follow);
-      if (Math.abs(velocityRef.current) < 0.4) velocityRef.current = 0;
-      if (drive !== 0 || velocityRef.current !== 0) {
-        const next = Math.min(cap, Math.max(0, window.scrollY + velocityRef.current * dt));
-        window.scrollTo(0, next);
+      const starts = sectionStarts();
+      const keyboard = drive !== 0 || now < drivingUntil;
+      if (keyboard) {
+        const accel = KEYBOARD_PROGRESS_PER_SECOND * (boostRef.current ? 1.35 : 1) * 3.2;
+        velocityRef.current += drive * accel * dt;
+        const drag = Math.exp(-dt * (drive === 0 ? 3.2 : 1.1));
+        velocityRef.current *= drag;
+        if (Math.abs(velocityRef.current) > 0.85) {
+          velocityRef.current = Math.sign(velocityRef.current) * 0.85;
+        }
+        road = clamp01(road + velocityRef.current * dt);
+        window.scrollTo({ top: scrollForProgress(road, starts, cap), behavior: 'auto' });
+      } else {
+        velocityRef.current *= Math.exp(-dt * 6);
+        road = progressAlongSections(window.scrollY, starts, cap);
       }
-      const progress = progressAlongSections(window.scrollY, sectionStarts(), cap);
-      city?.update(progress, drive === 0 ? 0 : Math.sign(drive) * 0.45, boostRef.current, reduced ? 0 : dt);
-      paint(progress);
+      const steer = keys.has('ArrowLeft') || keys.has('KeyA') ? -0.45 : keys.has('ArrowRight') || keys.has('KeyD') ? 0.45 : 0;
+      city?.update(road, steer, boostRef.current || Math.abs(velocityRef.current) > 0.35, reduced ? 0 : dt);
+      paint(road);
       frame = window.requestAnimationFrame(loop);
     };
     frame = window.requestAnimationFrame(loop);
 
+    const syncDrive = () => {
+      const forward = keys.has('ArrowUp') || keys.has('KeyW') || keys.has('ArrowRight') || keys.has('KeyD');
+      const back = keys.has('ArrowDown') || keys.has('KeyS') || keys.has('ArrowLeft') || keys.has('KeyA');
+      driveRef.current = forward === back ? 0 : forward ? 1 : -1;
+      if (driveRef.current !== 0) drivingUntil = performance.now() + 160;
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (!desktopQuery.matches) return;
       if (document.querySelector('.theme-menu__popover')) return;
@@ -108,28 +127,24 @@ export function CityJourney() {
         const tag = target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
       }
-      if (event.key === ' ' || event.key === 'Spacebar') {
+      if (event.code === 'Space') {
         boostRef.current = true;
         event.preventDefault();
         return;
       }
-      let next = 0;
-      if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'w' || event.key === 'W' || event.key === 'd' || event.key === 'D') {
-        next = 1;
-      }
-      if (event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 's' || event.key === 'S' || event.key === 'a' || event.key === 'A') {
-        next = -1;
-      }
-      if (next !== 0) {
-        driveRef.current = next;
-        event.preventDefault();
-      }
+      const driveKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(event.code);
+      if (!driveKey) return;
+      keys.add(event.code);
+      syncDrive();
+      event.preventDefault();
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.key === ' ' || event.key === 'Spacebar') boostRef.current = false;
-      if (/^(Arrow|w|W|a|A|s|S|d|D)/.test(event.key)) driveRef.current = 0;
+      if (event.code === 'Space') boostRef.current = false;
+      if (keys.delete(event.code)) {
+        syncDrive();
+        if (driveRef.current === 0) drivingUntil = performance.now() + 220;
+      }
     };
-    const onFullscreen = () => setFullscreen(document.fullscreenElement === stage);
     const onMedia = () => {
       if (desktopQuery.matches) mount();
       else unmount();
@@ -151,7 +166,6 @@ export function CityJourney() {
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
-    document.addEventListener('fullscreenchange', onFullscreen);
     desktopQuery.addEventListener('change', onMedia);
 
     return () => {
@@ -159,7 +173,6 @@ export function CityJourney() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      document.removeEventListener('fullscreenchange', onFullscreen);
       desktopQuery.removeEventListener('change', onMedia);
       themeObserver.disconnect();
       resizeObserver.disconnect();
@@ -221,17 +234,6 @@ export function CityJourney() {
           ))}
           <button type="button" aria-label="Next stop" onClick={() => nudge(1)}>
             →
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const stage = stageRef.current;
-              if (!stage) return;
-              if (document.fullscreenElement === stage) void document.exitFullscreen();
-              else void stage.requestFullscreen();
-            }}
-          >
-            {fullscreen ? 'Exit' : 'Fullscreen'}
           </button>
         </div>
       </div>

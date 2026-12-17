@@ -18,6 +18,17 @@ export function stationProgress(index: number, count: number = DRIVE_STOPS.lengt
   return safe / (count - 1);
 }
 
+export function scrollForProgress(progress: number, starts: readonly number[], maxScroll: number): number {
+  if (starts.length <= 1) return 0;
+  const segments = starts.length - 1;
+  const scaled = clamp01(progress) * segments;
+  const index = Math.min(segments - 1, Math.floor(Math.min(scaled, segments - 0.0001)));
+  const local = scaled - index;
+  const start = starts[index] ?? 0;
+  const end = starts[index + 1] ?? maxScroll;
+  return Math.min(maxScroll, start + local * Math.max(0, end - start));
+}
+
 export function nearestStation(progress: number, count: number = DRIVE_STOPS.length): number {
   if (count <= 1) return 0;
   return Math.round(clamp01(progress) * (count - 1));

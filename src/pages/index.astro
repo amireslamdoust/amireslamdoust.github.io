@@ -34,12 +34,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
     </div>
     <div class="atmosphere__grid" aria-hidden="true"></div>
     <div class="container hero__content">
-      <div class="hero__layout">
-        <div class="hero__intro">
-          <p class="section__eyebrow">{identity.location} · {identity.experienceYearsLabel}</p>
-          <h1 class="hero__name">{identity.fullName}</h1>
-          <p class="hero__role">{identity.roleLine}</p>
-        </div>
+      <div class="fold">
         <figure class="portrait" data-portrait>
           <img
             class="portrait__img"
@@ -48,30 +43,31 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
             width="864"
             height="1152"
           />
-          <span class="portrait__grade" aria-hidden="true"></span>
-          <span class="portrait__sheen" aria-hidden="true"></span>
         </figure>
-        <div class="hero__actions">
-          <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
-          <p class="hero__meta">{POSITIONING}</p>
-          <nav class="section-index" aria-label="On this page">
-            <a href="#kollex" data-section-link="kollex"><span>01</span> Kollex</a>
-            <a href="#work" data-section-link="work"><span>02</span> Work</a>
-            <a href="#experience" data-section-link="experience"><span>03</span> Experience</a>
-            <a href="#skills" data-section-link="skills"><span>04</span> Skills</a>
-            <a href="#contact" data-section-link="contact"><span>05</span> Contact</a>
-          </nav>
-          <div class="cluster">
-            <a class="btn btn--primary" href={cvHref}>View CV</a>
-            <a class="btn btn--ghost" href={pdfHref}>Download PDF</a>
-          </div>
-          <ul class="stat-row">
-            <li><strong>12</strong> Years</li>
-            <li><strong>5,000+</strong> B2B customers</li>
-            <li><strong>6</strong> Web apps</li>
-          </ul>
+        <div class="fold__id">
+          <p class="section__eyebrow">{identity.location} · {identity.experienceYearsLabel}</p>
+          <h1 class="hero__name">{identity.fullName}</h1>
+        </div>
+        <p class="hero__role">{identity.roleLine}</p>
+        <p class="hero__meta">{POSITIONING}</p>
+        <div class="cluster">
+          <a class="btn btn--primary" href={cvHref}>View CV</a>
+          <a class="btn btn--ghost" href={pdfHref}>Download PDF</a>
         </div>
       </div>
+      <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
+      <nav class="section-index" aria-label="On this page">
+        <a href="#kollex" data-section-link="kollex"><span>01</span> Kollex</a>
+        <a href="#work" data-section-link="work"><span>02</span> Work</a>
+        <a href="#experience" data-section-link="experience"><span>03</span> Experience</a>
+        <a href="#skills" data-section-link="skills"><span>04</span> Skills</a>
+        <a href="#contact" data-section-link="contact"><span>05</span> Contact</a>
+      </nav>
+      <ul class="stat-row">
+        <li><strong>12+ yrs</strong> Production Engineering</li>
+        <li><strong>5,000+</strong> B2B Customers at Kollex</li>
+        <li><strong>5–8</strong> Engineers Led · Web &amp; iOS</li>
+      </ul>
       <div id="about" class="prose" style="margin-top: var(--space-5)">
         {ABOUT_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
       </div>
@@ -194,6 +190,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       </div>
     </div>
   </section>
+  <p class="split-credit">© {new Date().getFullYear()} {identity.fullName}</p>
   </div>
   <aside class="split__stage">
     <CityJourney client:load />
