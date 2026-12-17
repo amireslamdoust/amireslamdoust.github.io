@@ -1,227 +1,235 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { mountCity, type CityScene } from './create-city';
 import {
-  DISTRICTS,
-  districtFromHash,
+  DRIVE_STOPS,
+  KEYBOARD_PROGRESS_PER_SECOND,
+  clamp01,
   nearestStation,
-  progressFromScroll,
   stationProgress,
 } from './route';
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function readScheme(): 'light' | 'dark' {
+  return document.documentElement.dataset.colorScheme === 'light' ? 'light' : 'dark';
 }
 
 export function CityJourney() {
-  useEffect(() => {
-    const root = document.documentElement;
-    const host = document.getElementById('city-host');
-    const panels = [...document.querySelectorAll<HTMLElement>('[data-district]')];
-    const stars = document.querySelector<HTMLElement>('[data-stars]');
-    const toggle = document.querySelector<HTMLButtonElement>('[data-journey-toggle]');
-    if (!host || panels.length === 0) return;
+  const hostRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+  const velocityRef = useRef(0);
+  const driveRef = useRef(0);
+  const boostRef = useRef(false);
+  const steerRef = useRef(0);
+  const [stop, setStop] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const current = DRIVE_STOPS[stop] ?? DRIVE_STOPS[0];
 
-    const reduced = prefersReducedMotion();
-    let mode: 'city' | 'reader' = reduced ? 'reader' : 'city';
-    let city: CityScene | null = null;
-    let frame = 0;
-    let last = performance.now();
-    let drive = 0;
-    let steerTarget = 0;
-    let steer = 0;
-    let boost = false;
-    let disposed = false;
+  useEffect(() => {
+    const host = hostRef.current;
+    const stage = stageRef.current;
+    if (!host || !stage) return;
 
     const canvas = document.createElement('canvas');
     canvas.className = 'city-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     host.append(canvas);
 
-    const maxScroll = () =>
-      Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-
-    const paintMode = (next: 'city' | 'reader') => {
-      mode = next;
-      root.dataset.journey = next;
-      if (toggle) toggle.textContent = next === 'city' ? 'Reader view' : 'City view';
-    };
-
-    const scrollToIndex = (index: number) => {
-      const top = stationProgress(index, panels.length) * maxScroll();
-      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
-    };
-
-    const scrollToDistrict = (id: string) => {
-      const index = panels.findIndex((panel) => panel.dataset.district === id);
-      if (index >= 0) scrollToIndex(index);
-    };
-
-    if (mode === 'city') {
-      city = mountCity(canvas);
-      if (!city) mode = 'reader';
+    const city: CityScene | null = mountCity(canvas);
+    if (!city) {
+      host.replaceChildren();
+      return;
     }
-    paintMode(mode);
+    city.setScheme(readScheme());
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+    let last = performance.now();
+    let disposed = false;
+    let pointer: { y: number; progress: number } | null = null;
 
     const resize = () => {
-      if (!city) return;
-      const width = host.clientWidth || window.innerWidth;
-      const height = host.clientHeight || window.innerHeight;
+      const width = host.clientWidth || 640;
+      const height = host.clientHeight || 420;
       city.resize(width, height);
     };
     resize();
 
-    const setActive = (progress: number) => {
-      const index = nearestStation(progress, panels.length);
-      panels.forEach((panel, panelIndex) => {
-        panel.classList.toggle('is-active', panelIndex === index);
-      });
-      document.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((button) => {
-        const on = button.dataset.goto === panels[index]?.dataset.district;
-        button.setAttribute('aria-current', on ? 'true' : 'false');
-      });
+    const jumpTo = (index: number) => {
+      progressRef.current = stationProgress(index, DRIVE_STOPS.length);
+      velocityRef.current = 0;
+      setStop(index);
     };
 
     const loop = (now: number) => {
       if (disposed) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (mode === 'city' && drive !== 0) {
-        const speed = (boost ? 980 : 460) * drive;
-        const next = Math.min(maxScroll(), Math.max(0, window.scrollY + speed * dt));
-        window.scrollTo(0, next);
-      }
-      steer += (steerTarget - steer) * Math.min(1, dt * 8);
-      if (city && mode === 'city') {
-        const progress = progressFromScroll(window.scrollY, maxScroll());
-        city.update(progress, steer, boost, dt);
-        setActive(progress);
-        if (stars) stars.textContent = String(city.stars());
-      }
+      const drive = driveRef.current;
+      const target = drive * (boostRef.current ? KEYBOARD_PROGRESS_PER_SECOND * 1.45 : KEYBOARD_PROGRESS_PER_SECOND);
+      const follow = drive === 0 ? 7 : 12;
+      velocityRef.current += (target - velocityRef.current) * Math.min(1, dt * follow);
+      if (Math.abs(velocityRef.current) < 0.0001) velocityRef.current = 0;
+      progressRef.current = clamp01(progressRef.current + velocityRef.current * dt);
+      steerRef.current += ((drive === 0 ? 0 : Math.sign(drive) * 0.35) - steerRef.current) * Math.min(1, dt * 6);
+      city.update(progressRef.current, steerRef.current, boostRef.current, reduced ? 0 : dt);
+      const index = nearestStation(progressRef.current, DRIVE_STOPS.length);
+      setStop((previous) => (previous === index ? previous : index));
       frame = window.requestAnimationFrame(loop);
     };
     frame = window.requestAnimationFrame(loop);
 
-    const onResize = () => resize();
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      progressRef.current = clamp01(progressRef.current + event.deltaY * 0.00042);
+      velocityRef.current = 0;
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      stage.focus();
+      pointer = { y: event.clientY, progress: progressRef.current };
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!pointer) return;
+      progressRef.current = clamp01(pointer.progress - (event.clientY - pointer.y) * 0.0014);
+      velocityRef.current = 0;
+    };
+    const onPointerUp = () => {
+      pointer = null;
+    };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (mode !== 'city') return;
-      const target = event.target;
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
-      }
-      if (event.key === ' ' || event.code === 'Space') {
-        boost = true;
+      if (document.activeElement !== stage) return;
+      const key = event.key;
+      if (key === ' ' || key === 'Spacebar') {
+        boostRef.current = true;
         event.preventDefault();
         return;
       }
-      if (event.repeat) return;
-      if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W') drive = 1;
-      if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') drive = -1;
-      if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') {
-        drive = 1;
-        steerTarget = 1;
+      let next = 0;
+      if (key === 'ArrowUp' || key === 'ArrowRight' || key === 'w' || key === 'W' || key === 'd' || key === 'D') next = 1;
+      if (key === 'ArrowDown' || key === 'ArrowLeft' || key === 's' || key === 'S' || key === 'a' || key === 'A') next = -1;
+      if (next !== 0) {
+        driveRef.current = next;
+        event.preventDefault();
       }
-      if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') {
-        drive = -1;
-        steerTarget = -1;
-      }
-      if (drive !== 0) event.preventDefault();
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.key === ' ' || event.code === 'Space') boost = false;
+      if (event.key === ' ' || event.key === 'Spacebar') boostRef.current = false;
+      const key = event.key;
       if (
-        event.key === 'ArrowUp' ||
-        event.key === 'ArrowDown' ||
-        event.key === 'ArrowLeft' ||
-        event.key === 'ArrowRight' ||
-        event.key === 'w' ||
-        event.key === 'W' ||
-        event.key === 'a' ||
-        event.key === 'A' ||
-        event.key === 's' ||
-        event.key === 'S' ||
-        event.key === 'd' ||
-        event.key === 'D'
+        key === 'ArrowUp' ||
+        key === 'ArrowDown' ||
+        key === 'ArrowLeft' ||
+        key === 'ArrowRight' ||
+        key === 'w' ||
+        key === 'W' ||
+        key === 'a' ||
+        key === 'A' ||
+        key === 's' ||
+        key === 'S' ||
+        key === 'd' ||
+        key === 'D'
       ) {
-        drive = 0;
-        steerTarget = 0;
+        driveRef.current = 0;
       }
     };
+    const onFullscreen = () => setFullscreen(document.fullscreenElement === stage);
+    const observer = new MutationObserver(() => city.setScheme(readScheme()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-scheme'] });
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(host);
 
-    const onClick = (event: MouseEvent) => {
-      const element = event.target instanceof Element ? event.target : null;
-      const goto = element?.closest<HTMLElement>('[data-goto]');
-      if (goto?.dataset.goto) {
-        event.preventDefault();
-        if (mode === 'city') scrollToDistrict(goto.dataset.goto);
-        else document.getElementById(goto.dataset.goto)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-        return;
-      }
-      const toggleButton = element?.closest<HTMLElement>('[data-journey-toggle]');
-      if (toggleButton) {
-        if (mode === 'reader') {
-          city ??= mountCity(canvas);
-          if (!city) return;
-          resize();
-          paintMode('city');
-          window.scrollTo(0, 0);
-        } else {
-          paintMode('reader');
-          window.scrollTo(0, 0);
-        }
-        return;
-      }
-      const anchor = element?.closest('a');
-      if (!anchor || mode !== 'city') return;
-      const url = new URL(anchor.href, window.location.origin);
-      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
-      const district = districtFromHash(url.hash);
-      if (!district) return;
-      event.preventDefault();
-      scrollToDistrict(district);
-    };
-
-    const hold = (direction: number) => (event: PointerEvent) => {
-      drive = direction;
-      boost = direction !== 0;
-      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    };
-    const release = () => {
-      drive = 0;
-      boost = false;
-    };
-
-    document.querySelectorAll<HTMLButtonElement>('[data-nudge]').forEach((button) => {
-      const direction = Number(button.dataset.nudge);
-      button.addEventListener('pointerdown', hold(direction));
-      button.addEventListener('pointerup', release);
-      button.addEventListener('pointercancel', release);
-    });
-    const driveButton = document.querySelector<HTMLButtonElement>('[data-boost]');
-    driveButton?.addEventListener('pointerdown', hold(1));
-    driveButton?.addEventListener('pointerup', release);
-    driveButton?.addEventListener('pointercancel', release);
-
-    window.addEventListener('resize', onResize);
+    host.addEventListener('wheel', onWheel, { passive: false });
+    stage.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
-    document.addEventListener('click', onClick);
+    document.addEventListener('fullscreenchange', onFullscreen);
+
+    const buttons = stage.querySelectorAll<HTMLButtonElement>('[data-stop]');
+    const onStop = (event: Event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      const index = DRIVE_STOPS.findIndex((item) => item.id === button.dataset.stop);
+      if (index >= 0) jumpTo(index);
+    };
+    buttons.forEach((button) => button.addEventListener('click', onStop));
 
     return () => {
       disposed = true;
       window.cancelAnimationFrame(frame);
-      window.removeEventListener('resize', onResize);
+      observer.disconnect();
+      resizeObserver.disconnect();
+      host.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      document.removeEventListener('click', onClick);
-      city?.dispose();
+      document.removeEventListener('fullscreenchange', onFullscreen);
+      buttons.forEach((button) => button.removeEventListener('click', onStop));
+      city.dispose();
       canvas.remove();
     };
   }, []);
 
+  const nudge = (direction: number) => {
+    const index = Math.min(DRIVE_STOPS.length - 1, Math.max(0, nearestStation(progressRef.current) + direction));
+    progressRef.current = stationProgress(index);
+    velocityRef.current = 0;
+    setStop(index);
+    stageRef.current?.focus();
+  };
+
   return (
-    <p className="visually-hidden">
-      Drive the city with scroll, arrow keys, or WASD. Districts: {DISTRICTS.map((item) => item.label).join(', ')}.
-    </p>
+    <section id="drive" className="section drive" aria-labelledby="drive-title">
+      <div className="container">
+        <p className="section__eyebrow">Interactive</p>
+        <h2 id="drive-title" className="section__title">3D city drive</h2>
+        <p className="section__lead">
+          A low-poly drive past a few stops. Scroll or drag inside the frame. Arrow keys and WASD work when the frame is focused.
+        </p>
+        <div
+          ref={stageRef}
+          className="drive-stage"
+          tabIndex={0}
+          aria-label="3D city drive"
+        >
+          <div ref={hostRef} className="drive-stage__view" />
+          <div className="drive-card">
+            <p className="section__eyebrow">{current.place}</p>
+            <h3>{current.label}</h3>
+            <p>{current.detail}</p>
+          </div>
+          <div className="drive-toolbar">
+            <button type="button" className="drive-arrow" aria-label="Previous stop" onClick={() => nudge(-1)}>
+              ←
+            </button>
+            {DRIVE_STOPS.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                data-stop={item.id}
+                aria-current={index === stop ? 'true' : 'false'}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button type="button" className="drive-arrow" aria-label="Next stop" onClick={() => nudge(1)}>
+              →
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const stage = stageRef.current;
+                if (!stage) return;
+                if (document.fullscreenElement === stage) void document.exitFullscreen();
+                else void stage.requestFullscreen();
+              }}
+            >
+              {fullscreen ? 'Exit' : 'Fullscreen'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

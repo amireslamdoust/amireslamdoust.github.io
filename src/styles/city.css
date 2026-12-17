@@ -1,199 +1,133 @@
-.city-host,
-.city-scroll,
-.city-hud,
-.city-drive {
-  display: none;
+.drive-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(280px, 1fr) auto;
+  width: min(72rem, 100%);
+  height: min(560px, 72vh);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 35%, var(--color-border));
+  background: #07101c;
+  box-shadow: 0 18px 50px color-mix(in oklab, black 28%, transparent);
 }
 
-html[data-journey='city'] .city-host {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+.drive-stage:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-html[data-journey='city'] .city-canvas {
+.drive-stage:fullscreen {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.drive-stage__view {
+  min-height: 0;
+  height: 100%;
+}
+
+.drive-stage__view canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-html[data-journey='city'] .city-scroll {
-  display: block;
-  height: 520vh;
-  pointer-events: none;
-}
-
-html[data-journey='city'] .site-footer,
-html[data-journey='city'] .atmosphere,
-html[data-journey='city'] .atmosphere__grid {
-  display: none;
-}
-
-html[data-journey='city'] .city-hud,
-html[data-journey='city'] .city-drive {
-  display: flex;
-}
-
-html[data-journey='city'] #main {
-  position: relative;
+.drive-card {
+  position: absolute;
   z-index: 1;
+  left: 0.8rem;
+  top: 0.8rem;
+  width: min(18rem, calc(100% - 1.6rem));
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--color-bg) 84%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-accent) 30%, var(--color-border));
+  backdrop-filter: blur(12px);
 }
 
-html[data-journey='city'] .district {
-  display: none;
-  position: fixed;
-  z-index: 2;
-  left: max(1rem, env(safe-area-inset-left));
-  bottom: 5.6rem;
-  width: min(34rem, calc(100vw - 2rem));
-  max-height: min(42vh, 26rem);
-  overflow: auto;
+.drive-card h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.drive-card p {
   margin: 0;
-  padding: 1rem 1.1rem 1.15rem;
-  border-radius: 1.15rem;
-  background: color-mix(in oklab, var(--color-bg) 82%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-accent) 38%, var(--color-border));
-  box-shadow: 0 18px 50px color-mix(in oklab, black 38%, transparent);
-  backdrop-filter: blur(16px);
 }
 
-html[data-journey='city'] .district.is-active {
-  display: block;
-}
-
-html[data-journey='city'] .hero {
-  padding: 0;
-  background: transparent;
-  overflow: visible;
-}
-
-html[data-journey='city'] .hero__name {
-  font-size: clamp(2.1rem, 4vw, 3.4rem);
-}
-
-html[data-journey='city'] .hero__layout {
-  grid-template-columns: minmax(0, 1fr) 6.4rem;
-  column-gap: var(--space-4);
-}
-
-html[data-journey='city'] .work-grid,
-html[data-journey='city'] .skills-grid {
-  grid-template-columns: 1fr;
-}
-
-@media (max-width: 720px) {
-  html[data-journey='city'] .district {
-    bottom: 5.5rem;
-    max-height: 32vh;
-    width: calc(100vw - 1.25rem);
-  }
-
-  html[data-journey='city'] .hero__name {
-    font-size: 1.85rem;
-  }
-
-  html[data-journey='city'] .portrait,
-  html[data-journey='city'] .hero__layout {
-    width: auto;
-  }
-
-  html[data-journey='city'] .hero__layout {
-    grid-template-columns: minmax(0, 1fr) 4.6rem;
-  }
-
-  html[data-journey='city'] .portrait {
-    width: 4.6rem;
-  }
-}
-
-html[data-journey='city'] .portrait {
-  width: 7.2rem;
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-accent) 55%, transparent),
-    0 12px 30px color-mix(in oklab, black 45%, transparent);
-}
-
-html[data-journey='city'] .section {
-  padding-block: 0;
-}
-
-.city-hud {
-  position: fixed;
-  z-index: 4;
-  top: calc(var(--header-h) + 0.6rem);
-  left: 0;
-  right: 0;
-  gap: 0.4rem;
+.drive-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   align-items: center;
-  width: min(1120px, calc(100% - 2rem));
-  margin-inline: auto;
-  overflow-x: auto;
-  padding-bottom: 0.2rem;
+  padding: 0.55rem 0.7rem;
+  background: color-mix(in oklab, var(--color-bg) 92%, transparent);
+  border-top: 1px solid var(--color-border);
 }
 
-.city-hud button,
-.city-drive button {
-  border: 1px solid color-mix(in oklab, var(--color-accent) 35%, var(--color-border));
-  background: color-mix(in oklab, var(--color-bg) 78%, transparent);
+.drive-toolbar button {
+  border: 1px solid color-mix(in oklab, var(--color-accent) 28%, var(--color-border));
+  background: transparent;
   color: var(--color-ink);
   border-radius: 999px;
-  min-height: 2.25rem;
-  padding: 0.35rem 0.8rem;
+  min-height: 2.1rem;
+  padding: 0.2rem 0.7rem;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.city-hud button[aria-current='true'] {
+.drive-toolbar button[aria-current='true'] {
   background: var(--color-ink);
   color: var(--color-bg);
 }
 
-.city-hud__link {
-  color: var(--color-ink);
-  text-decoration: none;
-  font-size: 0.82rem;
-  padding: 0.35rem 0.2rem;
+.drive-arrow {
+  min-width: 2.2rem;
+  padding-inline: 0.45rem;
 }
 
-.city-stars {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--color-muted);
+.theme-menu {
+  position: relative;
 }
 
-.city-drive {
+.theme-menu__popover {
   position: fixed;
-  z-index: 5;
-  left: 50%;
-  bottom: 0.7rem;
-  transform: translateX(-50%);
-  gap: 0.45rem;
+  z-index: 80;
+  min-width: 9.5rem;
   padding: 0.35rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--color-bg) 90%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-accent) 30%, var(--color-border));
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-2);
 }
 
-@media (min-width: 900px) {
-  html[data-journey='city'] .city-drive {
-    display: none;
-  }
-
-  html[data-journey='city'] .district {
-    bottom: 1.4rem;
-  }
-}
-
-html[data-journey='reader'] .city-hud {
+.theme-menu__popover button {
   display: flex;
-  position: sticky;
-  top: var(--header-h);
-  z-index: 4;
-  margin: 0.6rem auto 0;
-  padding: 0 1rem;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  border-radius: var(--radius-sm);
+  min-height: 2.25rem;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-menu__popover button[aria-checked='true'],
+.theme-menu__popover button:hover,
+.theme-menu__popover button:focus-visible {
+  background: var(--color-accent-soft);
+}
+
+.brand__avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 45%, var(--color-border));
 }

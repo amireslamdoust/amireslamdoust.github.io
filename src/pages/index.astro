@@ -25,32 +25,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
 ---
 
 <BaseLayout>
-  <script is:inline>
-    try {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.documentElement.dataset.journey = reduce ? 'reader' : 'city';
-    } catch {
-      document.documentElement.dataset.journey = 'reader';
-    }
-  </script>
-
-  <div id="city-host" class="city-host"></div>
-  <div class="city-scroll" aria-hidden="true"></div>
-  <CityJourney client:load />
-
-  <nav class="city-hud" aria-label="Portfolio districts">
-    <button type="button" data-goto="hero" aria-current="true">Start</button>
-    <button type="button" data-goto="kollex">Kollex</button>
-    <button type="button" data-goto="work">Work</button>
-    <button type="button" data-goto="experience">Career</button>
-    <button type="button" data-goto="skills">Garage</button>
-    <button type="button" data-goto="contact">Contact</button>
-    <a class="city-hud__link" href={cvHref}>CV</a>
-    <button type="button" data-journey-toggle>Reader view</button>
-    <span class="city-stars">Stars <span data-stars>0</span></span>
-  </nav>
-
-  <section id="hero" class="hero section district is-active" data-district="hero">
+  <section id="hero" class="hero section">
     <div class="atmosphere" aria-hidden="true">
       <div class="atmosphere__wash"></div>
       <div class="atmosphere__grain"></div>
@@ -78,10 +53,9 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
           <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
           <p class="hero__meta">{POSITIONING}</p>
           <div class="cluster">
-            <a class="btn btn--primary" href={`mailto:${identity.contact.email}`}>Email</a>
-            <a class="btn btn--ghost" href={cvHref}>View CV</a>
-            <a class="btn btn--ghost" href={pdfHref}>Download PDF</a>
-            <a class="btn btn--ghost" href={identity.contact.linkedIn} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <a class="btn btn--primary" href={cvHref}>View CV</a>
+            <a class="btn btn--ghost" href="#work">Selected Work</a>
+            <a class="btn btn--ghost" href="#drive">Interactive 3D Drive</a>
           </div>
         </div>
       </div>
@@ -91,7 +65,9 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
     </div>
   </section>
 
-  <section id="kollex" class="section district" data-district="kollex">
+  <CityJourney client:load />
+
+  <section id="kollex" class="section">
     <div class="container">
       <p class="section__eyebrow">Kollex · 2026</p>
       <h2 class="section__title">Platform and delivery</h2>
@@ -108,7 +84,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
     </div>
   </section>
 
-  <section id="work" class="section district" data-district="work">
+  <section id="work" class="section">
     <div class="container">
       <p class="section__eyebrow">Selected work</p>
       <h2 class="section__title">Systems over screenshots</h2>
@@ -134,7 +110,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
     </div>
   </section>
 
-  <section id="experience" class="section district" data-district="experience">
+  <section id="experience" class="section">
     <div class="container">
       <p class="section__eyebrow">Experience</p>
       <h2 class="section__title">Timeline</h2>
@@ -162,7 +138,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
     </div>
   </section>
 
-  <section id="skills" class="section district" data-district="skills">
+  <section id="skills" class="section">
     <div class="container">
       <p class="section__eyebrow">Skills</p>
       <h2 class="section__title">Grouped, not a tag cloud</h2>
@@ -191,7 +167,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
     </div>
   </section>
 
-  <section id="contact" class="section district" data-district="contact">
+  <section id="contact" class="section">
     <div class="container">
       <p class="section__eyebrow">Contact</p>
       <h2 class="section__title">Let’s talk</h2>
@@ -207,19 +183,6 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       </div>
     </div>
   </section>
-
-  <div class="city-drive" aria-label="Drive">
-    <button type="button" data-nudge="-1">Prev</button>
-    <button type="button" data-boost>Drive</button>
-    <button type="button" data-nudge="1">Next</button>
-  </div>
-
-  <noscript>
-    <style>
-      .city-host, .city-scroll, .city-hud, .city-drive { display: none !important; }
-      .district { display: block !important; position: static !important; }
-    </style>
-  </noscript>
 
   <script>
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

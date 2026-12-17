@@ -1,11 +1,10 @@
 ---
 import '../styles/global.css';
 import { ThemeControls } from '@features/theme/ThemeControls';
-import { CommandPalette } from '@features/command-palette/CommandPalette';
 import { MobileNav } from '@features/navigation/MobileNav';
 import { AMIR_IDENTITY } from '@domain/models/identity';
 import { META_DESCRIPTION } from '@content/site-content';
-import { SITE_URL, withBase, CV_PDF_PATH } from '@shared/lib/paths';
+import { SITE_URL, withBase, CV_PDF_PATH, PORTRAIT_PATH } from '@shared/lib/paths';
 
 interface Props {
   title?: string;
@@ -139,7 +138,13 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <header class="site-header no-print">
       <div class="container site-header__inner">
         <a class="brand" href={withBase('')}>
-          <span class="brand__mono" aria-hidden="true">{AMIR_IDENTITY.monogram}</span>
+          <img
+            class="brand__avatar"
+            src={withBase(PORTRAIT_PATH.replace(/^\//, ''))}
+            alt=""
+            width="28"
+            height="28"
+          />
           <span class="brand__name">{AMIR_IDENTITY.fullName}</span>
         </a>
         <nav class="nav nav--desktop" aria-label="Primary">
@@ -151,7 +156,6 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
           <a href={withBase('cv')}>CV</a>
         </nav>
         <div class="cluster site-header__actions">
-          <CommandPalette client:load />
           <ThemeControls client:load />
           <MobileNav client:load />
         </div>

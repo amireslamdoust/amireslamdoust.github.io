@@ -23,6 +23,7 @@ import {
   PointsMaterial,
   RepeatWrapping,
   Scene,
+  SphereGeometry,
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
@@ -33,6 +34,7 @@ const PATH_LENGTH = 220;
 export interface CityScene {
   update: (progress: number, steer: number, boosting: boolean, dt: number) => void;
   resize: (width: number, height: number) => void;
+  setScheme: (scheme: 'light' | 'dark') => void;
   stars: () => number;
   dispose: () => void;
 }
@@ -57,7 +59,7 @@ function routePoint(t: number): { x: number; z: number } {
   };
 }
 
-function windowTexture(): CanvasTexture {
+function windowTexture(mode: 'day' | 'night'): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 96;
@@ -67,12 +69,16 @@ function windowTexture(): CanvasTexture {
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   if (!context) return texture;
-  context.fillStyle = '#243044';
+  context.fillStyle = mode === 'day' ? '#d7e7f4' : '#243044';
   context.fillRect(0, 0, 64, 96);
   for (let y = 6; y < 96; y += 12) {
     for (let x = 5; x < 64; x += 9) {
       const lit = ((x * 13 + y * 7) % 10) > 3;
-      context.fillStyle = lit ? ((x + y) % 16 > 8 ? '#ffd7a1' : '#9ad7ff') : '#1a2433';
+      if (mode === 'day') {
+        context.fillStyle = lit ? '#f4fbff' : '#b7c9d8';
+      } else {
+        context.fillStyle = lit ? ((x + y) % 16 > 8 ? '#ffd7a1' : '#9ad7ff') : '#1a2433';
+      }
       context.fillRect(x, y, 5, 7);
     }
   }
@@ -130,13 +136,21 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
 
   const camera = new PerspectiveCamera(48, 1, 0.1, 180);
 
-  scene.add(new HemisphereLight('#b9d4ff', '#1a120c', 0.85));
+  const hemi = new HemisphereLight('#b9d4ff', '#1a120c', 0.85);
+  scene.add(hemi);
   const sun = new DirectionalLight('#fff1d6', 1.15);
-  sun.position.set(12, 28, 10);
+  sun.position.set(18, 26, 8);
   scene.add(sun);
+  const sunBody = new Mesh(
+    new SphereGeometry(2.4, 20, 14),
+    new MeshStandardMaterial({ color: '#ffe7a3', emissive: '#ffd56a', emissiveIntensity: 1.3 }),
+  );
+  sunBody.position.set(22, 16, -36);
+  scene.add(sunBody);
 
-  const windows = windowTexture();
-  const facade = new MeshStandardMaterial({ map: windows, color: '#ffffff', roughness: 0.72 });
+  const dayWindows = windowTexture('day');
+  const nightWindows = windowTexture('night');
+  const facade = new MeshStandardMaterial({ map: nightWindows, color: '#ffffff', roughness: 0.72 });
   const roadMat = new MeshStandardMaterial({ color: '#1a2333', roughness: 0.9 });
   const groundMat = new MeshStandardMaterial({ color: '#121a28', roughness: 1 });
   const paint = new MeshStandardMaterial({ color: '#3c7dff', roughness: 0.38, metalness: 0.08 });
@@ -208,7 +222,7 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     }
   }
 
-  const labels = ['START', 'KOLLEX', 'WORK', 'CAREER', 'GARAGE', 'CONTACT'];
+  const labels = ['KOLLEX', 'LENDIS', 'BOOKING', 'PARAND', 'EUROPE'];
   labels.forEach((label, index) => {
     const t = index / (labels.length - 1);
     const point = routePoint(t);
@@ -386,11 +400,37 @@ export function mountCity(canvas: HTMLCanvasElement): CityScene | null {
     });
   };
 
+  const setScheme = (scheme: 'light' | 'dark') => {
+    const day = scheme === 'light';
+    const sky = day ? '#8ec8f5' : '#07101c';
+    scene.background = new Color(sky);
+    scene.fog = new Fog(day ? '#c5e4fb' : '#07101c', day ? 26 : 18, day ? 120 : 78);
+    renderer.setClearColor(sky, 1);
+    renderer.toneMappingExposure = day ? 1.22 : 1.05;
+    hemi.color.set(day ? '#fff4d8' : '#9eb6d8');
+    hemi.groundColor.set(day ? '#8eaa62' : '#1a120c');
+    hemi.intensity = day ? 1.45 : 0.72;
+    sun.color.set(day ? '#fff6c9' : '#c9d7ea');
+    sun.intensity = day ? 2.6 : 0.55;
+    sunBody.visible = day;
+    groundMat.color.set(day ? '#7eae62' : '#121a28');
+    roadMat.color.set(day ? '#6a7380' : '#1a2333');
+    dash.color.set(day ? '#f7f4ee' : '#d5d0c6');
+    leaf.color.set(day ? '#3cb564' : '#1f6a45');
+    lamp.emissiveIntensity = day ? 0.02 : 1.6;
+    emissive.emissiveIntensity = day ? 0.2 : 1.4;
+    headGlow.intensity = day ? 0.02 : 0.7;
+    facade.map = day ? dayWindows : nightWindows;
+    facade.needsUpdate = true;
+  };
+
+  setScheme('dark');
   update(0, 0, false, 0.016);
 
   return {
     update,
     resize,
+    setScheme,
     stars: () => collected,
     dispose,
   };

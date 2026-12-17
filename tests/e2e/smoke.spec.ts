@@ -49,18 +49,21 @@ test.describe('portfolio smoke', () => {
     expect(overflows).toBe(false);
   });
 
-  test('city journey, portrait, and reader view', async ({ page }) => {
+  test('portfolio page and framed city drive', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
     await page.goto('/');
-    await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
-    await expect(page.locator('.city-canvas')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Selected Work' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Interactive 3D Drive' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open command palette' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Reader view' })).toHaveCount(0);
+    await page.locator('#drive').scrollIntoViewIfNeeded();
+    await expect(page.locator('#drive .city-canvas')).toBeVisible();
     await page.getByRole('button', { name: 'Kollex' }).click();
-    await expect(page.locator('#kollex')).toContainText('66');
-    await page.getByRole('button', { name: 'Reader view' }).click();
+    await expect(page.locator('.drive-card')).toContainText('Frontend Tech Lead');
     await expect(page.locator('#experience')).toContainText('Parand');
     await page.goto('/cv');
     await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
@@ -68,12 +71,12 @@ test.describe('portfolio smoke', () => {
     expect(errors).toEqual([]);
   });
 
-  test('mobile city controls stay on screen', async ({ page }) => {
+  test('mobile drive controls stay inside the page', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Drive' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
-    await page.getByRole('button', { name: 'Next' }).click();
+    await page.locator('#drive').scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: 'Next stop' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next stop' }).click();
     const overflows = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     );
