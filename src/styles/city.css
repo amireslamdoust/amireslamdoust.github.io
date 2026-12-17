@@ -1,0 +1,199 @@
+.city-host,
+.city-scroll,
+.city-hud,
+.city-drive {
+  display: none;
+}
+
+html[data-journey='city'] .city-host {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+html[data-journey='city'] .city-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-journey='city'] .city-scroll {
+  display: block;
+  height: 520vh;
+  pointer-events: none;
+}
+
+html[data-journey='city'] .site-footer,
+html[data-journey='city'] .atmosphere,
+html[data-journey='city'] .atmosphere__grid {
+  display: none;
+}
+
+html[data-journey='city'] .city-hud,
+html[data-journey='city'] .city-drive {
+  display: flex;
+}
+
+html[data-journey='city'] #main {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-journey='city'] .district {
+  display: none;
+  position: fixed;
+  z-index: 2;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: 5.6rem;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(42vh, 26rem);
+  overflow: auto;
+  margin: 0;
+  padding: 1rem 1.1rem 1.15rem;
+  border-radius: 1.15rem;
+  background: color-mix(in oklab, var(--color-bg) 82%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-accent) 38%, var(--color-border));
+  box-shadow: 0 18px 50px color-mix(in oklab, black 38%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+html[data-journey='city'] .district.is-active {
+  display: block;
+}
+
+html[data-journey='city'] .hero {
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+html[data-journey='city'] .hero__name {
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+}
+
+html[data-journey='city'] .hero__layout {
+  grid-template-columns: minmax(0, 1fr) 6.4rem;
+  column-gap: var(--space-4);
+}
+
+html[data-journey='city'] .work-grid,
+html[data-journey='city'] .skills-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 720px) {
+  html[data-journey='city'] .district {
+    bottom: 5.5rem;
+    max-height: 32vh;
+    width: calc(100vw - 1.25rem);
+  }
+
+  html[data-journey='city'] .hero__name {
+    font-size: 1.85rem;
+  }
+
+  html[data-journey='city'] .portrait,
+  html[data-journey='city'] .hero__layout {
+    width: auto;
+  }
+
+  html[data-journey='city'] .hero__layout {
+    grid-template-columns: minmax(0, 1fr) 4.6rem;
+  }
+
+  html[data-journey='city'] .portrait {
+    width: 4.6rem;
+  }
+}
+
+html[data-journey='city'] .portrait {
+  width: 7.2rem;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 55%, transparent),
+    0 12px 30px color-mix(in oklab, black 45%, transparent);
+}
+
+html[data-journey='city'] .section {
+  padding-block: 0;
+}
+
+.city-hud {
+  position: fixed;
+  z-index: 4;
+  top: calc(var(--header-h) + 0.6rem);
+  left: 0;
+  right: 0;
+  gap: 0.4rem;
+  align-items: center;
+  width: min(1120px, calc(100% - 2rem));
+  margin-inline: auto;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.city-hud button,
+.city-drive button {
+  border: 1px solid color-mix(in oklab, var(--color-accent) 35%, var(--color-border));
+  background: color-mix(in oklab, var(--color-bg) 78%, transparent);
+  color: var(--color-ink);
+  border-radius: 999px;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.city-hud button[aria-current='true'] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.city-hud__link {
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.2rem;
+}
+
+.city-stars {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.city-drive {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: 0.7rem;
+  transform: translateX(-50%);
+  gap: 0.45rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-bg) 90%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-accent) 30%, var(--color-border));
+}
+
+@media (min-width: 900px) {
+  html[data-journey='city'] .city-drive {
+    display: none;
+  }
+
+  html[data-journey='city'] .district {
+    bottom: 1.4rem;
+  }
+}
+
+html[data-journey='reader'] .city-hud {
+  display: flex;
+  position: sticky;
+  top: var(--header-h);
+  z-index: 4;
+  margin: 0.6rem auto 0;
+  padding: 0 1rem;
+}

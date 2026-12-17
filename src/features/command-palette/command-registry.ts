@@ -24,10 +24,10 @@ function buildDefaultCommands(): readonly CommandDefinition[] {
     },
     {
       id: 'nav-play',
-      label: 'Play: ship the release',
+      label: 'City journey',
       group: 'navigate',
-      keywords: ['play', 'game', 'arcade', 'release'],
-      href: '/#play',
+      keywords: ['city', 'drive', 'play'],
+      href: '/#hero',
     },
     {
       id: 'nav-work',

@@ -49,17 +49,35 @@ test.describe('portfolio smoke', () => {
     expect(overflows).toBe(false);
   });
 
-  test('portrait, headshot, and release game are present', async ({ page }) => {
+  test('city journey, portrait, and reader view', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
     await page.goto('/');
     await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
-    await page.locator('#play').scrollIntoViewIfNeeded();
-    const play = page.getByRole('button', { name: 'Play' });
-    await expect(play).toBeVisible();
-    await play.click();
-    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(page.locator('.city-canvas')).toBeVisible();
+    await page.getByRole('button', { name: 'Kollex' }).click();
+    await expect(page.locator('#kollex')).toContainText('66');
+    await page.getByRole('button', { name: 'Reader view' }).click();
+    await expect(page.locator('#experience')).toContainText('Parand');
     await page.goto('/cv');
     await expect(page.getByRole('img', { name: 'Portrait of Amir Eslamdoust' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('+49');
+    expect(errors).toEqual([]);
+  });
+
+  test('mobile city controls stay on screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Drive' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(overflows).toBe(false);
   });
 
   test('home has no serious axe violations', async ({ page }) => {
