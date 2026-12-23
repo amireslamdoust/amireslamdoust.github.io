@@ -5,22 +5,22 @@
   <svg viewBox="0 0 760 360" role="img" aria-labelledby="platform-diagram-title platform-diagram-desc">
     <title id="platform-diagram-title">Shared frontend platform architecture</title>
     <desc id="platform-diagram-desc">
-      Six frontend applications consume shared packages — component library, analytics library,
-      OpenAPI TypeScript client, and e2e suites — talking to REST services through OpenAPI contracts.
-      Promotions uses Module Federation.
+      Web Shop, Merchant Center, Backoffice, and other web applications consume shared packages —
+      Storybook design-system components, analytics SDK, OpenAPI TypeScript client, and Cypress suites —
+      talking to REST services through OpenAPI contracts.
     </desc>
     <rect x="0" y="0" width="760" height="360" fill="var(--color-surface)" rx="16" />
     <text x="28" y="42" fill="var(--color-muted)" font-family="var(--font-mono)" font-size="12">
-      EDGE APPLICATIONS
+      WEB APPLICATIONS
     </text>
     {
       [
-        { x: 28, lines: ['Shop'] },
-        { x: 148, lines: ['Backoffice'] },
-        { x: 268, lines: ['Merchant', 'Center'] },
-        { x: 388, lines: ['Promotions'] },
-        { x: 508, lines: ['Marketing', 'site'] },
-        { x: 628, lines: ['Mobile', 'app'] },
+        { x: 28, lines: ['Web Shop'] },
+        { x: 148, lines: ['Merchant', 'Center'] },
+        { x: 268, lines: ['Backoffice'] },
+        { x: 388, lines: ['Shared', 'apps'] },
+        { x: 508, lines: ['Design', 'system'] },
+        { x: 628, lines: ['Analytics', 'SDK'] },
       ].map((box) => (
         <g>
           <rect
@@ -52,10 +52,10 @@
     </text>
     {
       [
-        { x: 28, w: 170, label: 'Multi-theme\ncomponent library' },
-        { x: 214, w: 170, label: 'Analytics &\ntracking JS lib' },
+        { x: 28, w: 170, label: 'Storybook\ndesign system' },
+        { x: 214, w: 170, label: 'Analytics\nSDK' },
         { x: 400, w: 170, label: 'OpenAPI\nTS client' },
-        { x: 586, w: 146, label: 'E2E\nsuites' },
+        { x: 586, w: 146, label: 'Cypress\nE2E' },
       ].map((box) => (
         <g>
           <rect
@@ -102,10 +102,10 @@
       font-family="var(--font-body)"
       font-size="13"
     >
-      REST + OpenAPI contracts (moved back from GraphQL middleware)
+      REST + OpenAPI contracts (moved back from GraphQL)
     </text>
   </svg>
   <figcaption class="diagram-caption">
-    Shared packages sit between product frontends and REST services. Promotions ships as a micro frontend via Module Federation.
+    Shared packages sit between the web applications and REST services. Module Federation was introduced, then consolidated back into the main apps.
   </figcaption>
 </figure>

@@ -12,7 +12,7 @@ describe('forbidden content policy', () => {
   it('allows verified public copy', () => {
     expect(() =>
       assertPublicSafeCopy(
-        'Built a SaaS product with Stripe payments',
+        'Built a NestJS API with Stripe Connect payments',
         'test',
       ),
     ).not.toThrow();

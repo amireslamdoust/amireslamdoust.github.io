@@ -7,7 +7,7 @@ test.describe('portfolio smoke', () => {
   test('home exposes recruiter path', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Amir Eslamdoust',
+      'Amir ES',
     );
     await expect(page.getByRole('link', { name: 'Email' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'View CV' }).first()).toBeVisible();
@@ -16,23 +16,30 @@ test.describe('portfolio smoke', () => {
   test('case study pages render', async ({ page }) => {
     await page.goto('/work/shared-frontend-platform');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.goto('/work/ai-agent-tooling');
+    await page.goto('/work/real-time-platform');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.goto('/work/ticketing-platform');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
   test('cv matches the public positioning', async ({ page }) => {
     await page.goto('/cv');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Amir Eslamdoust',
+      'Amir ES',
     );
     await expect(page.locator('body')).toContainText('Senior Frontend Engineer');
     await expect(page.locator('body')).toContainText('Frontend Tech Lead');
     await expect(page.locator('body')).toContainText('5–8 engineers');
     await expect(page.locator('body')).toContainText(identityEmail);
+    await expect(page.locator('body')).toContainText('Leadership');
+    await expect(page.locator('body')).toContainText('PR #5366');
+    await expect(page.locator('body')).toContainText(
+      'Real-Time Social & Location Platform',
+    );
     await expect(page.locator('body')).not.toContainText('+49');
     await expect(page.locator('body')).not.toContainText('4–5');
-    await expect(page.locator('body')).toContainText('BSc Information Technology');
-    const pdf = await page.request.get('/cv/amir-eslamdoust.pdf');
+    await expect(page.locator('body')).toContainText('Bachelor of Science (BSc)');
+    const pdf = await page.request.get('/cv/amir-es.pdf');
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()['content-type'] ?? '').toContain('pdf');
   });

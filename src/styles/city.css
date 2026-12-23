@@ -69,7 +69,7 @@ html[data-color-scheme='light'] .split__copy {
     grid-column: 1;
     width: 7.5rem;
     margin: 0;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1;
   }
 
   .split__copy .fold__id {

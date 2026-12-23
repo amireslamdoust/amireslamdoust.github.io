@@ -8,6 +8,7 @@ import {
   CERTIFICATION,
   HIGHLIGHTS,
   LANGUAGES_LINE,
+  OPEN_SOURCE,
   POSITIONING,
 } from '@content/site-content';
 import { CV_PDF_PATH, PORTRAIT_PATH, withBase } from '@shared/lib/paths';
@@ -33,9 +34,9 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
           <img
             class="portrait__img"
             src={portrait}
-            alt="Portrait of Amir Eslamdoust"
-            width="864"
-            height="1152"
+            alt="Portrait of Amir ES"
+            width="800"
+            height="800"
           />
         </figure>
         <div class="fold__id">
@@ -50,9 +51,9 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
         </div>
       </div>
       <ul class="stat-row">
-        <li><strong>12+ yrs</strong> Production Engineering</li>
-        <li><strong>5,000+</strong> B2B Customers at Kollex</li>
-        <li><strong>5–8</strong> Engineers Led · Web &amp; iOS</li>
+        <li><strong>~12 yrs</strong> Experience</li>
+        <li><strong>5,000+</strong> Customers</li>
+        <li><strong>~5 teams</strong> At Kollex</li>
       </ul>
       <div id="about" class="prose">
         {ABOUT_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
@@ -62,8 +63,8 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
 
   <section id="kollex" class="section">
     <div class="container">
-      <p class="section__eyebrow">Kollex · 2026</p>
-      <h2 class="section__title">Platform and delivery</h2>
+      <p class="section__eyebrow">Kollex · Present</p>
+      <h2 class="section__title">Leadership and delivery</h2>
       <ul class="proof">
         {
           HIGHLIGHTS.map((item) => (
@@ -82,7 +83,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       <p class="section__eyebrow">Selected work</p>
       <h2 class="section__title">Systems over screenshots</h2>
       <p class="section__lead">
-        Checkout and the shared platform, internal AI-agent tooling with a review gate, and solo SaaS with Stripe. No private product names, no employer UI.
+        Kollex frontend leadership and platform work, a real-time social and location platform, and a multi-vendor ticketing and commerce platform.
       </p>
       <div class="work-grid">
         {
@@ -152,8 +153,16 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       <div class="prose" style="margin-top: var(--space-5)">
         <ul>
           <li>Talk: “{speaking.title},” {speaking.event} {speaking.year}</li>
-          <li>Certification: {CERTIFICATION.issuer} — {CERTIFICATION.name}</li>
-          <li>{education.degree}, {education.school}, {education.years}</li>
+          <li>
+            Open source:{' '}
+            <a href={OPEN_SOURCE.href} rel="noopener noreferrer" target="_blank">{OPEN_SOURCE.title}</a>
+          </li>
+          <li>
+            Certification: {CERTIFICATION.issuer} — {CERTIFICATION.name} ({CERTIFICATION.dateLabel})
+          </li>
+          <li>
+            {education.degree}, {education.field}, {education.school}, {education.years}
+          </li>
           <li>{LANGUAGES_LINE}</li>
         </ul>
       </div>
@@ -165,7 +174,7 @@ const pdfHref = withBase(CV_PDF_PATH.replace(/^\//, ''));
       <p class="section__eyebrow">Contact</p>
       <h2 class="section__title">Let’s talk</h2>
       <p class="section__lead">
-        Based in Berlin. Open to teams in Germany and remote-in-Germany.
+        Based in Berlin, Germany. English as working language in global teams. Experienced in international remote collaboration.
       </p>
       <div class="cluster">
         <a class="btn btn--primary" href={`mailto:${identity.contact.email}`}>Email Amir</a>

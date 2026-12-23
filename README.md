@@ -1,10 +1,10 @@
 # amireslamdoust.github.io
 
-Personal portfolio of **Amir Eslamdoust** — tech lead (TypeScript, React, Node.js) in Berlin. Official Kollex title: Senior Frontend Engineer, Frontend Tech Lead.
+Personal portfolio of **Amir ES** — Tech Lead and Software Engineer (TypeScript, React, Node.js, AWS) in Berlin. Official Kollex title: Senior Frontend Engineer (Frontend Tech Lead).
 
 Live: [https://amireslamdoust.github.io](https://amireslamdoust.github.io)
 
-This site is a hiring artifact and a small **design system** demo: live brand themes, light/dark, token-driven CSS, and a ⌘K command palette. The repository structure is intentional — domain ports, facades, and adapters — so the source itself reads like Staff-level TypeScript.
+This site is a portfolio and a small **design system** demo: live brand themes, light/dark, token-driven CSS, and a ⌘K command palette. The repository structure is intentional — domain ports, facades, and adapters — so the source itself reads like Staff-level TypeScript.
 
 ## Stack
 
@@ -41,7 +41,6 @@ pnpm ci
 - No private product names
 - No phone number on the public site
 - No invented metrics
-- CV: HTML `/cv` + static PDF at `/cv/amir-eslamdoust.pdf`
-- Regenerate the PDF after CV copy changes with `pnpm cv:pdf` (production build, then Playwright Chromium prints `/cv`). The site serves the file from `public/cv/`; it is not rendered on request.
+- CV: HTML `/cv` + static PDF at `/cv/amir-es.pdf`
 
 See `docs/adr/0001-stack.md` for the stack decision.

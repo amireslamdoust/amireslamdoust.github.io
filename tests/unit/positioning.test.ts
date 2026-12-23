@@ -8,7 +8,10 @@ import {
   EXPERIENCE,
   HIGHLIGHTS,
   KOLLEX_TITLE_LINE,
+  OPEN_SOURCE,
   POSITIONING,
+  SELECTED_PROJECTS,
+  SKILLS,
 } from '@content/site-content';
 import { AMIR_IDENTITY } from '@domain/models/identity';
 import { assertPublicSafeCopy } from '@domain/policies/forbidden-content';
@@ -33,7 +36,10 @@ const publicCopy = collect({
   EXPERIENCE,
   HIGHLIGHTS,
   KOLLEX_TITLE_LINE,
+  OPEN_SOURCE,
   POSITIONING,
+  SELECTED_PROJECTS,
+  SKILLS,
 });
 
 describe('lead positioning copy', () => {
@@ -41,23 +47,24 @@ describe('lead positioning copy', () => {
     expect(() => assertPublicSafeCopy(publicCopy, 'site content')).not.toThrow();
     expect(publicCopy.toLowerCase()).not.toMatch(/residence permit|\bvisa\b|\bswift\b/);
     expect(publicCopy).not.toMatch(/Engineering Manager at/i);
-    expect(EDUCATION.degree.startsWith('BSc')).toBe(true);
+    expect(EDUCATION.degree.startsWith('Bachelor of Science (BSc)')).toBe(true);
   });
 
   it('positions lead scope without changing the Kollex title', () => {
+    expect(AMIR_IDENTITY.fullName).toBe('Amir ES');
     expect(AMIR_IDENTITY.roleLine).toContain('Tech Lead');
     expect(AMIR_IDENTITY.roleLine).toContain('TypeScript, React, Node.js');
-    expect(AMIR_IDENTITY.experienceYearsLabel).toBe('12 years');
-    expect(KOLLEX_TITLE_LINE).toContain('Senior Frontend Engineer');
-    expect(KOLLEX_TITLE_LINE).toContain('Frontend Tech Lead');
+    expect(AMIR_IDENTITY.experienceYearsLabel).toBe('~12 years');
+    expect(KOLLEX_TITLE_LINE).toContain('Senior Frontend Engineer (Frontend Tech Lead)');
     expect(EXPERIENCE.find((role) => role.id === 'kollex')?.title).toBe(
-      'Senior Frontend Engineer',
+      'Senior Frontend Engineer (Frontend Tech Lead)',
     );
     expect(publicCopy).not.toMatch(/\+49/);
     expect(publicCopy).not.toMatch(/Engineering Manager at/i);
+    expect(publicCopy).not.toMatch(/It is not an Engineering Manager title/);
   });
 
-  it('publishes the verified 2026 Kollex facts', () => {
+  it('publishes the verified Kollex facts from the CV', () => {
     const kollex = EXPERIENCE.find((role) => role.id === 'kollex');
     const kollexCopy = collect({
       bullets: kollex?.bullets,
@@ -65,32 +72,47 @@ describe('lead positioning copy', () => {
       study: CASE_STUDIES[0],
     });
     for (const fact of [
-      '66 legacy endpoints',
+      '1:1s',
+      'onboarding and training',
+      'interviewing frontend hires',
+      '~5 engineering teams',
       '155 to 6',
       'Node 24',
-      '4.3',
-      'Arvato (PayPal)',
+      'Arvato/PayPal',
       'Mollie',
       'Datadog RUM',
-      'React Native and Expo',
       'D2B',
+      'PR #5366',
     ]) {
       expect(kollexCopy).toContain(fact);
     }
-    expect(KOLLEX_TITLE_LINE).toContain('Senior Frontend Engineer');
-    expect(CV_SUMMARY).toContain('D2B checkout');
+    expect(CV_SUMMARY).toContain('~5 teams');
     expect(CV_SUMMARY).toContain('5–8 engineers');
     expect(kollex?.bullets.join(' ')).toContain('5,000+');
+    expect(SKILLS[0]?.label).toBe('Leadership');
   });
 
-  it('uses the updated Parand team size and leaves LAITEC alone', () => {
+  it('uses the updated Parand team size and LAITEC facts', () => {
     const parand = EXPERIENCE.find((role) => role.id === 'parand');
     const laitec = EXPERIENCE.find((role) => role.id === 'laitec');
+    expect(parand?.title).toBe('Team Lead (5–8 engineers)');
     expect(parand?.bullets.join(' ')).toContain('5–8 engineers');
     expect(parand?.bullets.join(' ')).not.toContain('4–5');
-    expect(laitec?.bullets).toEqual([
-      'Turned an offline registration system into an online platform; introduced PHPUnit, phpmd and CI/CD.',
-    ]);
+    expect(laitec?.bullets.join(' ')).toContain('15,000+ students');
     expect(laitec?.employer).toBe('Sharif University of Technology (LAITEC)');
+  });
+
+  it('keeps case studies on the approved set', () => {
+    expect(CASE_STUDIES.map((study) => study.slug)).toEqual([
+      'shared-frontend-platform',
+      'real-time-platform',
+      'ticketing-platform',
+    ]);
+    expect(publicCopy.toLowerCase()).not.toMatch(
+      /\bstartup\b|\bfounder\b|\bside project\b|\bsolo\b|saas products i shipped|ai-agent|mcp servers/,
+    );
+    expect(OPEN_SOURCE.href).toBe(
+      'https://github.com/DataDog/browser-sdk/pull/5366',
+    );
   });
 });

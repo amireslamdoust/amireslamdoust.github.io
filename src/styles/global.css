@@ -174,9 +174,17 @@ a:hover {
   font-weight: 600;
 }
 
+.brand__avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 18%;
+  flex: none;
+}
+
 .brand__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
   white-space: nowrap;
   font-family: var(--font-display);
   font-weight: 560;
@@ -426,7 +434,7 @@ a:hover {
   position: relative;
   width: min(18rem, 78%);
   margin: 0;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   border-radius: 1.35rem;
   overflow: hidden;
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
@@ -443,6 +451,7 @@ a:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 18%;
   filter: grayscale(0.2) contrast(1.05) saturate(1.05);
   transition: filter var(--motion-med) var(--ease-out);
 }
@@ -495,20 +504,109 @@ a:hover {
   mask-image: radial-gradient(ellipse at 75% 20%, black 10%, transparent 68%);
 }
 
+.cv-sheet {
+  width: min(1120px, calc(100% - 2 * var(--space-5)));
+}
+
+.cv-sheet__actions {
+  margin-bottom: var(--space-5);
+}
+
 .cv-identity {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+}
+
+.cv-identity__name {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.cv-identity__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0;
 }
 
 .cv-identity__photo {
-  width: 4.75rem;
-  height: auto;
-  aspect-ratio: 3 / 4;
+  width: 6.5rem;
+  height: 6.5rem;
   flex: none;
   object-fit: cover;
-  border-radius: 0.7rem;
+  object-position: center 18%;
+  border-radius: 50%;
   box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.cv-columns {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.cv-columns h2 {
+  margin: 0 0 var(--space-3);
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cv-columns h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1.02rem;
+}
+
+.cv-role {
+  margin-bottom: var(--space-5);
+}
+
+.cv-role__employer {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cv-role ul,
+.cv-plain-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.cv-skill-group {
+  margin-bottom: var(--space-4);
+}
+
+.cv-skill-group h3 {
+  margin-bottom: var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.cv-side-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cv-columns__side section + section {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 900px) {
+  .cv-columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 0.9fr);
+    align-items: start;
+  }
+}
+
+@media (max-width: 699px) {
+  .cv-identity {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
 }
 
 .arcade__panel {
@@ -862,16 +960,22 @@ a:hover {
   }
 
   .cv-page .container,
-  .cv-page .prose {
+  .cv-page .prose,
+  .cv-sheet {
     max-width: none;
     width: 100%;
   }
 
   .cv-identity__photo {
-    width: 16mm;
-    height: auto;
-    border-radius: 1.2mm;
+    width: 18mm;
+    height: 18mm;
+    border-radius: 50%;
     box-shadow: none;
+  }
+
+  .cv-columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(42mm, 0.9fr);
+    gap: 8mm;
   }
 
   .cv-page .hero__name {
