@@ -39,6 +39,9 @@ test.describe('portfolio smoke', () => {
     await expect(page.locator('body')).not.toContainText('+49');
     await expect(page.locator('body')).not.toContainText('4–5');
     await expect(page.locator('body')).toContainText('Bachelor of Science (BSc)');
+    await expect(page.locator('body')).toContainText('English (full professional)');
+    await expect(page.locator('body')).toContainText('German (elementary)');
+    await expect(page.locator('body')).toContainText('Persian (native)');
     const pdf = await page.request.get('/cv/amir-es.pdf');
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()['content-type'] ?? '').toContain('pdf');

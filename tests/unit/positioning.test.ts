@@ -86,6 +86,14 @@ describe('lead positioning copy', () => {
     ]) {
       expect(kollexCopy).toContain(fact);
     }
+    expect(CV_SUMMARY.startsWith(
+      'Hands-on Tech Lead and Software Engineer who leads people, sets technical direction, and ships production systems across web, backend, and mobile, with ~12 years of engineering experience.',
+    )).toBe(true);
+    expect(ABOUT_PARAGRAPHS[0]).toBe(
+      'I am a hands-on Tech Lead and Software Engineer. I lead people, set technical direction, and ship production systems across web, backend, and mobile, with ~12 years of engineering experience.',
+    );
+    expect(CV_SUMMARY).not.toMatch(/12 years of experience leading people/);
+    expect(ABOUT_PARAGRAPHS.join(' ')).not.toMatch(/12 years of experience leading people/);
     expect(CV_SUMMARY).toContain('~5 teams');
     expect(CV_SUMMARY).toContain('5–8 engineers');
     expect(kollex?.bullets.join(' ')).toContain('5,000+');

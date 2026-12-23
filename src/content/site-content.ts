@@ -18,7 +18,7 @@ export const KOLLEX_TITLE_LINE =
   'Kollex GmbH: Senior Frontend Engineer (Frontend Tech Lead) across Web Shop, Merchant Center, and Backoffice.';
 
 export const ABOUT_PARAGRAPHS = [
-  `I am a hands-on Tech Lead and Software Engineer with ~12 years of experience leading people, setting technical direction, and shipping production systems across web, backend, and mobile.`,
+  `I am a hands-on Tech Lead and Software Engineer. I lead people, set technical direction, and ship production systems across web, backend, and mobile, with ~12 years of engineering experience.`,
   `At Kollex I lead frontend engineering across three B2B products and ~5 teams: assigning and prioritising work, holding 1:1s, onboarding and training engineers, mentoring, and interviewing frontend hires. I own frontend architecture decisions and stay hands-on as the platform scaled from 500 to 5,000+ active customers.`,
   `Beyond frontend, I architect multi-service Node.js/NestJS backends on AWS, build React Native apps, and ship latency-bounded production LLM features. I spoke at Code Europe 2026 on micro frontends.`,
 ] as const;
@@ -27,7 +27,7 @@ export const POSITIONING =
   'Hands-on Tech Lead across web, backend, and mobile. Leading frontend at Kollex across three B2B products and ~5 teams.';
 
 export const CV_SUMMARY =
-  'Hands-on Tech Lead and Software Engineer with ~12 years of experience leading people, setting technical direction, and shipping production systems across web, backend, and mobile. Currently leading frontend engineering at Kollex across three B2B products and ~5 teams (work assignment, 1:1s, onboarding, hiring, and architecture), with prior Team Lead experience managing 5–8 engineers. Beyond frontend, I architect multi-service Node.js/NestJS backends on AWS, build React Native apps, and ship latency-bounded production LLM features.';
+  'Hands-on Tech Lead and Software Engineer who leads people, sets technical direction, and ships production systems across web, backend, and mobile, with ~12 years of engineering experience. Currently leading frontend engineering at Kollex across three B2B products and ~5 teams (work assignment, 1:1s, onboarding, hiring, and architecture), with prior Team Lead experience managing 5–8 engineers. Beyond frontend, I architect multi-service Node.js/NestJS backends on AWS, build React Native apps, and ship latency-bounded production LLM features.';
 
 export const HIGHLIGHTS: readonly Highlight[] = [
   {
@@ -377,9 +377,14 @@ export const EDUCATION: EducationEntry = {
   field: 'Information Technology — Multimedia',
 };
 
-export const LANGUAGES = ['English', 'German', 'Persian'] as const;
+export const LANGUAGES = [
+  { name: 'English', level: 'full professional', score: 5 },
+  { name: 'German', level: 'elementary', score: 2 },
+  { name: 'Persian', level: 'native', score: 5 },
+] as const;
 
-export const LANGUAGES_LINE = 'English · German · Persian';
+export const LANGUAGES_LINE =
+  'English (full professional) · German (elementary) · Persian (native)';
 
 export const ADDITIONAL_INFO = [
   'Based in Berlin, Germany',

@@ -126,8 +126,24 @@ const education = contentQuery.education();
 
           <section>
             <h2>Languages</h2>
-            <ul class="cv-plain-list">
-              {LANGUAGES.map((language) => <li>{language}</li>)}
+            <ul class="cv-language-list">
+              {
+                LANGUAGES.map((language) => (
+                  <li>
+                    <span>
+                      {language.name} ({language.level})
+                    </span>
+                    <span class="cv-language-dots" aria-hidden="true">
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <span class={index < language.score ? 'is-on' : undefined} />
+                      ))}
+                    </span>
+                    <span class="visually-hidden">
+                      {language.score} of 5
+                    </span>
+                  </li>
+                ))
+              }
             </ul>
           </section>
 
