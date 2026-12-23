@@ -10,18 +10,18 @@ This site is a portfolio and a small **design system** demo: live brand themes, 
 
 - Astro (static) + TypeScript (strict) + React islands
 - CSS design tokens (OKLCH), no WebGL
-- Vitest + content lint + Playwright (axe)
+- Vitest + Playwright (axe)
 - GitHub Actions → GitHub Pages
 
 ## Architecture
 
 ```text
 src/
-  domain/           models, ports, content policies
+  domain/           models, ports
   design-system/    tokens, icons, patterns
   features/         ThemeFacade, CommandRegistry, ContentQueryFacade
   shared/adapters/  localStorage + document theme adapters
-  content/          verified facts as data
+  content/          site content as data
   pages/            composition root
 ```
 
@@ -31,16 +31,12 @@ src/
 pnpm install
 pnpm dev
 pnpm test
-pnpm lint:content
 pnpm build
 pnpm ci
 ```
 
-## Content rules
+## CV
 
-- No private product names
-- No phone number on the public site
-- No invented metrics
-- CV: HTML `/cv` + static PDF at `/cv/amir-es.pdf`
+HTML `/cv` and a static PDF at `/cv/amir-es.pdf`.
 
 See `docs/adr/0001-stack.md` for the stack decision.

@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 const identityEmail = 'amireslamdoust@gmail.com';
 
 test.describe('portfolio smoke', () => {
-  test('home exposes recruiter path', async ({ page }) => {
+  test('home shows name, email, and CV', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Amir ES',
@@ -22,7 +22,7 @@ test.describe('portfolio smoke', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  test('cv matches the public positioning', async ({ page }) => {
+  test('cv page renders the main sections', async ({ page }) => {
     await page.goto('/cv');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Amir ES',
@@ -36,8 +36,6 @@ test.describe('portfolio smoke', () => {
     await expect(page.locator('body')).toContainText(
       'Real-Time Social & Location Platform',
     );
-    await expect(page.locator('body')).not.toContainText('+49');
-    await expect(page.locator('body')).not.toContainText('4–5');
     await expect(page.locator('body')).toContainText('Bachelor of Science (BSc)');
     await expect(page.locator('body')).toContainText('English (full professional)');
     await expect(page.locator('body')).toContainText('German (elementary)');

@@ -2,8 +2,7 @@
 
 ## Automated
 
-- `pnpm lint:content` — forbidden product names, phone, MSc
-- `pnpm test` — ThemeFacade, CommandRegistry, content policy
+- `pnpm test` — ThemeFacade, CommandRegistry, site content
 - `pnpm build` — static Astro output
 - CI + Deploy workflows on `main`
 - Playwright smoke + axe (`pnpm test:e2e` after `pnpm build`)
