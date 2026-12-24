@@ -68,7 +68,7 @@ export const CASE_STUDIES: readonly CaseStudyDetail[] = [
     order: 1,
     cardTitle: 'Frontend leadership and the shared platform',
     title: 'Leading frontend delivery across the Kollex platform',
-    pageTitle: 'Kollex frontend platform — Amir ES',
+    pageTitle: 'Kollex frontend platform — Amir Eslamdoust',
     context:
       'Kollex GmbH · Senior Frontend Engineer (Frontend Tech Lead) · 04/2021–Present',
     tags: [
@@ -113,7 +113,7 @@ export const CASE_STUDIES: readonly CaseStudyDetail[] = [
     order: 2,
     cardTitle: 'Real-Time Social & Location Platform',
     title: 'A 4-service NestJS platform for real-time social and location',
-    pageTitle: 'Real-Time Social & Location Platform — Amir ES',
+    pageTitle: 'Real-Time Social & Location Platform — Amir Eslamdoust',
     context: 'Backend, Mobile & AI · NestJS · Socket.IO · AWS · MongoDB · Expo · Gemini',
     tags: ['NestJS', 'Socket.IO', 'AWS', 'Expo', 'MongoDB', 'Gemini'],
     outcomeLine:
@@ -153,7 +153,7 @@ export const CASE_STUDIES: readonly CaseStudyDetail[] = [
     order: 3,
     cardTitle: 'Multi-Vendor Ticketing & Commerce Platform',
     title: 'Serverless ticketing with Stripe Connect and catalog matching',
-    pageTitle: 'Multi-Vendor Ticketing & Commerce Platform — Amir ES',
+    pageTitle: 'Multi-Vendor Ticketing & Commerce Platform — Amir Eslamdoust',
     context:
       'Serverless Backend · NestJS · AWS Lambda · Stripe Connect · DynamoDB · Gemini',
     tags: ['NestJS', 'AWS Lambda', 'Stripe Connect', 'DynamoDB', 'Gemini'],

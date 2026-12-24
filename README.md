@@ -1,6 +1,6 @@
 # amireslamdoust.github.io
 
-Personal portfolio of **Amir ES** — Tech Lead and Software Engineer (TypeScript, React, Node.js, AWS) in Berlin. Official Kollex title: Senior Frontend Engineer (Frontend Tech Lead).
+Personal portfolio of **Amir Eslamdoust** — Tech Lead and Software Engineer (TypeScript, React, Node.js, AWS) in Berlin. Official Kollex title: Senior Frontend Engineer (Frontend Tech Lead).
 
 Live: [https://amireslamdoust.github.io](https://amireslamdoust.github.io)
 

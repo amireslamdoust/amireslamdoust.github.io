@@ -15,7 +15,7 @@ export interface PersonIdentity {
 }
 
 export const AMIR_IDENTITY = {
-  fullName: 'Amir ES',
+  fullName: 'Amir Eslamdoust',
   monogram: 'AE',
   roleLine: 'Tech Lead · Software Engineer · TypeScript, React, Node.js, AWS',
   location: 'Berlin, Germany',

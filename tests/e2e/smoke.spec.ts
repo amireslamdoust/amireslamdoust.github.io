@@ -7,7 +7,7 @@ test.describe('portfolio smoke', () => {
   test('home shows name, email, and CV', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Amir ES',
+      'Amir Eslamdoust',
     );
     await expect(page.getByRole('link', { name: 'Email' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'View CV' }).first()).toBeVisible();
@@ -25,7 +25,7 @@ test.describe('portfolio smoke', () => {
   test('cv page renders the main sections', async ({ page }) => {
     await page.goto('/cv');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Amir ES',
+      'Amir Eslamdoust',
     );
     await expect(page.locator('body')).toContainText('Senior Frontend Engineer');
     await expect(page.locator('body')).toContainText('Frontend Tech Lead');

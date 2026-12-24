@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-This repository is the public portfolio of Amir ES. It must deploy to GitHub Pages as static files, demonstrate design-system craft, and read as Staff-level TypeScript when the source is opened.
+This repository is the public portfolio of Amir Eslamdoust. It must deploy to GitHub Pages as static files, demonstrate design-system craft, and read as Staff-level TypeScript when the source is opened.
 
 ## Decision
 

@@ -191,6 +191,26 @@ a:hover {
   letter-spacing: -0.03em;
 }
 
+@media (max-width: 480px) {
+  .site-header__inner,
+  .site-header__actions,
+  .brand {
+    gap: 0.45rem;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand__name {
+    font-size: 0.88rem;
+  }
+
+  body:not(:has(.split)) .header-cv {
+    display: none;
+  }
+}
+
 .nav--desktop {
   display: none;
   gap: var(--space-4);
