@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PlatformDiagram from '@diagrams/PlatformDiagram.astro';
-import AgentsDiagram from '@diagrams/AgentsDiagram.astro';
+import RealtimeDiagram from '@diagrams/RealtimeDiagram.astro';
+import TicketingDiagram from '@diagrams/TicketingDiagram.astro';
 import { contentQuery } from '@features/cv/content-query-facade';
 import { withBase } from '@shared/lib/paths';
 import type { CaseStudySlug } from '@domain/models/case-study';
@@ -43,31 +44,11 @@ if (!study) {
 
       <h2>Architecture</h2>
       {study.diagramId === 'platform' ? <PlatformDiagram /> : null}
-      {study.diagramId === 'agents' ? <AgentsDiagram /> : null}
-      {
-        !study.diagramId ? (
-          <p>
-            Generic shape: web client, API, data store, and Stripe. Kept intentionally non-identifying.
-          </p>
-        ) : null
-      }
+      {study.diagramId === 'realtime' ? <RealtimeDiagram /> : null}
+      {study.diagramId === 'ticketing' ? <TicketingDiagram /> : null}
 
       <h2>Outcome</h2>
       <p>{study.outcome}</p>
-
-      {study.roleHonesty ? (
-        <>
-          <h2>Role honesty</h2>
-          <p>{study.roleHonesty}</p>
-        </>
-      ) : null}
-
-      {study.limits ? (
-        <>
-          <h2>Limits</h2>
-          <p>{study.limits}</p>
-        </>
-      ) : null}
 
       <h2>Stack</h2>
       <div class="tag-row">

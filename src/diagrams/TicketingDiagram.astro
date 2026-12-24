@@ -1,0 +1,70 @@
+---
+---
+
+<figure class="diagram-frame">
+  <svg viewBox="0 0 760 340" role="img" aria-labelledby="ticketing-diagram-title ticketing-diagram-desc">
+    <title id="ticketing-diagram-title">Multi-vendor ticketing and commerce architecture</title>
+    <desc id="ticketing-diagram-desc">
+      Buyers authenticate with Cognito and Google OAuth. A NestJS API on AWS Lambda creates Stripe
+      Connect PaymentIntents with commission splits and issues PDF/QR tickets. Catalog matching uses
+      validated Gemini JSON tags stored with DynamoDB data.
+    </desc>
+    <rect x="0" y="0" width="760" height="340" fill="var(--color-surface)" rx="16" />
+    <text x="28" y="36" fill="var(--color-muted)" font-family="var(--font-mono)" font-size="12">
+      ACCESS
+    </text>
+    <rect x="28" y="48" width="340" height="48" rx="10" fill="var(--color-bg-elevated)" stroke="var(--color-border)" />
+    <text x="198" y="78" text-anchor="middle" fill="var(--color-ink)" font-family="var(--font-body)" font-size="13">
+      Cognito + Google OAuth
+    </text>
+    <rect x="392" y="48" width="340" height="48" rx="10" fill="var(--color-bg-elevated)" stroke="var(--color-border)" />
+    <text x="562" y="78" text-anchor="middle" fill="var(--color-ink)" font-family="var(--font-body)" font-size="13">
+      NestJS API · AWS Lambda · Node 24
+    </text>
+    <text x="28" y="132" fill="var(--color-muted)" font-family="var(--font-mono)" font-size="12">
+      COMMERCE
+    </text>
+    {
+      [
+        { x: 28, label: 'Stripe Connect\nPaymentIntents' },
+        { x: 214, label: 'Platform/vendor\ncommission splits' },
+        { x: 400, label: 'PDF/QR\nticket generation' },
+        { x: 586, label: 'DynamoDB\ncommerce data' },
+      ].map((box) => (
+        <g>
+          <rect
+            x={box.x}
+            y="146"
+            width="146"
+            height="64"
+            rx="10"
+            fill="var(--color-accent-soft)"
+            stroke="var(--color-accent)"
+          />
+          {box.label.split('\n').map((line, index) => (
+            <text
+              x={box.x + 73}
+              y={174 + index * 16}
+              text-anchor="middle"
+              fill="var(--color-ink)"
+              font-family="var(--font-body)"
+              font-size="12"
+            >
+              {line}
+            </text>
+          ))}
+        </g>
+      ))
+    }
+    <text x="28" y="248" fill="var(--color-muted)" font-family="var(--font-mono)" font-size="12">
+      CATALOG MATCHING
+    </text>
+    <rect x="28" y="262" width="704" height="48" rx="10" fill="var(--color-bg-elevated)" stroke="var(--color-border)" />
+    <text x="380" y="292" text-anchor="middle" fill="var(--color-ink)" font-family="var(--font-body)" font-size="13">
+      Gemini JSON classification · strict parser validation · normalized binary tag scoring
+    </text>
+  </svg>
+  <figcaption class="diagram-caption">
+    Checkout authenticates the buyer, splits the Stripe Connect payment, and issues a ticket. Catalog matching uses validated tags.
+  </figcaption>
+</figure>

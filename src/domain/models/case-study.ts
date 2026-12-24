@@ -1,7 +1,7 @@
 export type CaseStudySlug =
   | 'shared-frontend-platform'
-  | 'ai-agent-tooling'
-  | 'saas-products';
+  | 'real-time-platform'
+  | 'ticketing-platform';
 
 export interface CaseStudySummary {
   readonly slug: CaseStudySlug;
@@ -23,5 +23,5 @@ export interface CaseStudyDetail extends CaseStudySummary {
   readonly roleHonesty?: string;
   readonly limits?: string;
   readonly tech: readonly string[];
-  readonly diagramId?: 'platform' | 'agents';
+  readonly diagramId?: 'platform' | 'realtime' | 'ticketing';
 }

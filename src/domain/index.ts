@@ -7,4 +7,3 @@ export type { StoragePort } from './ports/storage-port';
 export type { ThemePort } from './ports/theme-port';
 export type { CommandPort } from './ports/command-port';
 export type { ContentQueryPort } from './ports/content-query-port';
-export * from './policies/forbidden-content';

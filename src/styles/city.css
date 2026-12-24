@@ -69,7 +69,7 @@ html[data-color-scheme='light'] .split__copy {
     grid-column: 1;
     width: 7.5rem;
     margin: 0;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1;
   }
 
   .split__copy .fold__id {
@@ -188,8 +188,27 @@ html[data-color-scheme='light'] .split__copy {
     padding-block: 0.75rem 0.5rem;
   }
 
+  body:has(.split) .fold {
+    display: grid;
+    gap: 0.9rem;
+  }
+
   body:has(.split) .portrait {
     width: min(11.25rem, 58%);
+    margin-bottom: 0.15rem;
+  }
+
+  body:has(.split) .fold .section__eyebrow {
+    margin-bottom: 0.45rem;
+  }
+
+  body:has(.split) .stat-row {
+    margin-top: 1.15rem;
+    margin-bottom: 1.15rem;
+  }
+
+  body:has(.split) #about {
+    margin-top: 0.15rem;
   }
 
   .split__stage {

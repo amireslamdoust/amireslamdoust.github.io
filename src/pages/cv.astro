@@ -2,10 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { contentQuery } from '@features/cv/content-query-facade';
 import {
+  ADDITIONAL_INFO,
   CERTIFICATION,
   CV_SUMMARY,
-  KOLLEX_TITLE_LINE,
-  LANGUAGES_LINE,
+  LANGUAGES,
+  OPEN_SOURCE,
+  SELECTED_PROJECTS,
 } from '@content/site-content';
 import { CV_PDF_PATH, PORTRAIT_PATH, withBase } from '@shared/lib/paths';
 
@@ -18,94 +20,161 @@ const education = contentQuery.education();
 
 <BaseLayout
   title={`CV — ${identity.fullName}`}
-  description={`${identity.roleLine}. ${KOLLEX_TITLE_LINE}`}
+  description={`${identity.roleLine}. ${identity.location}.`}
 >
   <article class="section cv-page">
-    <div class="container prose">
-      <div class="cluster no-print" style="margin-bottom: var(--space-5)">
+    <div class="container cv-sheet">
+      <div class="cluster no-print cv-sheet__actions">
         <button class="btn btn--ghost" type="button" onclick="window.print()">Print</button>
         <a class="btn btn--primary" href={withBase(CV_PDF_PATH.replace(/^\//, ''))}>Download PDF</a>
       </div>
 
       <header class="cv-identity">
+        <div>
+          <h1 class="hero__name cv-identity__name">{identity.fullName}</h1>
+          <p class="hero__role">{identity.roleLine}</p>
+          <p class="hero__meta cv-identity__contact">
+            <a href={`mailto:${identity.contact.email}`}>{identity.contact.email}</a>
+            <span>{identity.location}</span>
+            <a href={identity.contact.website}>Website</a>
+            <a href={identity.contact.linkedIn} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <a href={identity.contact.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+          </p>
+        </div>
         <img
           class="cv-identity__photo"
           src={withBase(PORTRAIT_PATH.replace(/^\//, ''))}
           alt="Portrait of Amir Eslamdoust"
-          width="720"
-          height="720"
+          width="800"
+          height="800"
         />
-        <div>
-        <h1 class="hero__name" style="font-size: clamp(2rem, 5vw, 3rem)">{identity.fullName}</h1>
-        <p class="hero__role">{identity.roleLine}</p>
-        <p class="hero__kicker">{KOLLEX_TITLE_LINE}</p>
-        <p class="hero__meta">
-          {identity.location} ·{' '}
-          <a href={`mailto:${identity.contact.email}`}>{identity.contact.email}</a>
-        </p>
-        <p class="hero__meta">
-          <a href={identity.contact.linkedIn}>
-            {identity.contact.linkedIn.replace('https://', '')}
-          </a>
-          {' · '}
-          <a href={identity.contact.github}>{identity.contact.github.replace('https://', '')}</a>
-          {' · '}
-          <a href={identity.contact.website}>
-            {identity.contact.website.replace('https://', '')}
-          </a>
-        </p>
-        </div>
       </header>
 
-      <h2>Summary</h2>
-      <p>{CV_SUMMARY}</p>
+      <div class="cv-columns">
+        <div class="cv-columns__main">
+          <section>
+            <h2>Summary</h2>
+            <p>{CV_SUMMARY}</p>
+          </section>
 
-      <h2>Experience</h2>
-      {
-        experience.map((role) => (
-          <section style="margin-bottom: var(--space-5)">
-            <h3 style="margin-bottom: 0.2rem">
-              {role.title} — {role.employer}
-            </h3>
-            <p class="timeline__meta">
-              {role.startLabel} – {role.endLabel} · {role.location}
-            </p>
-            {role.blurb ? <p class="timeline__meta">{role.blurb}</p> : null}
-            <ul>
-              {role.bullets.map((bullet) => (
-                <li>{bullet}</li>
-              ))}
+          <section>
+            <h2>Experience</h2>
+            {
+              experience.map((role) => (
+                <section class="cv-role">
+                  <h3>
+                    {role.title}
+                  </h3>
+                  <p class="cv-role__employer">{role.employer}</p>
+                  <p class="timeline__meta">
+                    {role.startLabel} – {role.endLabel} · {role.location}
+                  </p>
+                  <ul>
+                    {role.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            }
+          </section>
+
+          <section>
+            <h2>Selected Projects</h2>
+            {
+              SELECTED_PROJECTS.map((project) => (
+                <section class="cv-role">
+                  <h3>
+                    <a href={withBase(`work/${project.caseStudySlug}`)}>{project.title}</a>
+                  </h3>
+                  <p class="timeline__meta">{project.stackLine}</p>
+                  <ul>
+                    {project.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            }
+          </section>
+        </div>
+
+        <aside class="cv-columns__side">
+          <section>
+            <h2>Skills</h2>
+            {
+              skills.map((group) => (
+                <div class="cv-skill-group">
+                  <h3>{group.label}</h3>
+                  <div class="tag-row">
+                    {group.items.map((item) => (
+                      <span class="tag">{item}</span>
+                    ))}
+                  </div>
+                </div>
+              ))
+            }
+          </section>
+
+          <section>
+            <h2>Certifications</h2>
+            <p class="cv-side-title">{CERTIFICATION.name}</p>
+            <p class="timeline__meta">{CERTIFICATION.issuer}</p>
+            <p class="timeline__meta">{CERTIFICATION.dateLabel}</p>
+            <p class="timeline__meta">Credential ID: {CERTIFICATION.credentialId}</p>
+          </section>
+
+          <section>
+            <h2>Languages</h2>
+            <ul class="cv-language-list">
+              {
+                LANGUAGES.map((language) => (
+                  <li>
+                    <span>
+                      {language.name} ({language.level})
+                    </span>
+                    <span class="cv-language-dots" aria-hidden="true">
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <span class={index < language.score ? 'is-on' : undefined} />
+                      ))}
+                    </span>
+                    <span class="visually-hidden">
+                      {language.score} of 5
+                    </span>
+                  </li>
+                ))
+              }
             </ul>
           </section>
-        ))
-      }
 
-      <h2>Skills</h2>
-      {
-        skills.map((group) => (
-          <p>
-            <strong>{group.label}:</strong> {group.items.join(', ')}
-          </p>
-        ))
-      }
+          <section>
+            <h2>Education</h2>
+            <p class="cv-side-title">{education.degree}</p>
+            <p class="timeline__meta">{education.school}</p>
+            <p class="timeline__meta">{education.years}</p>
+            <p class="timeline__meta">{education.field}</p>
+          </section>
 
-      <h2>Speaking</h2>
-      <p>
-        “{speaking.title},” {speaking.event} {speaking.year}
-      </p>
+          <section>
+            <h2>Speaking & Open Source</h2>
+            <p class="cv-side-title">{speaking.event}</p>
+            <p class="timeline__meta">{speaking.year}</p>
+            <p>“{speaking.title}”</p>
+            <p class="cv-side-title">
+              <a href={OPEN_SOURCE.href} rel="noopener noreferrer" target="_blank">{OPEN_SOURCE.title}</a>
+            </p>
+            <p class="timeline__meta">{OPEN_SOURCE.dateLabel}</p>
+            <p>{OPEN_SOURCE.detail}</p>
+          </section>
 
-      <h2>Certification</h2>
-      <p>
-        {CERTIFICATION.issuer} — {CERTIFICATION.name}
-      </p>
-
-      <h2>Education</h2>
-      <p>
-        {education.degree}, {education.school}, {education.years}
-      </p>
-
-      <h2>Languages</h2>
-      <p>{LANGUAGES_LINE}</p>
+          <section>
+            <h2>Additional Information</h2>
+            <div class="tag-row">
+              {ADDITIONAL_INFO.map((item) => <span class="tag">{item}</span>)}
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
   </article>
 </BaseLayout>

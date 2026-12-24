@@ -12,6 +12,6 @@ describe('CommandRegistry', () => {
   it('searches by keyword', () => {
     const registry = new CommandRegistry();
     const hits = registry.search('stripe');
-    expect(hits.some((command) => command.id === 'nav-saas')).toBe(true);
+    expect(hits.some((command) => command.id === 'nav-ticketing')).toBe(true);
   });
 });

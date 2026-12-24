@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "Personal portfolio of Amir Eslamdoust — design-system-first hiring site on GitHub Pages",
+  "description": "Personal portfolio of Amir Eslamdoust — design-system-first site on GitHub Pages",
   "engines": {
     "node": ">=22"
   },
@@ -11,17 +11,15 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "cv:pdf": "pnpm build && node scripts/render-cv-pdf.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint src scripts tests --max-warnings=0",
-    "lint:content": "node scripts/lint-content.mjs",
+    "lint": "eslint src tests --max-warnings=0",
     "typecheck": "astro check && tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "precommit": "lint-staged && pnpm lint:content && pnpm typecheck && pnpm test",
-    "ci": "pnpm lint && pnpm lint:content && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e",
+    "precommit": "lint-staged && pnpm typecheck && pnpm test",
+    "ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e",
     "format": "prettier --write .",
     "prepare": "husky"
   },

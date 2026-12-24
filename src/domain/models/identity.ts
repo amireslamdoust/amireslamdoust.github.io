@@ -17,9 +17,9 @@ export interface PersonIdentity {
 export const AMIR_IDENTITY = {
   fullName: 'Amir Eslamdoust',
   monogram: 'AE',
-  roleLine: 'Tech Lead · Frontend & Full-Stack (TypeScript, React, Node.js)',
+  roleLine: 'Tech Lead · Software Engineer · TypeScript, React, Node.js, AWS',
   location: 'Berlin, Germany',
-  experienceYearsLabel: '12 years',
+  experienceYearsLabel: '~12 years',
   contact: {
     email: 'amireslamdoust@gmail.com',
     linkedIn: 'https://linkedin.com/in/amireslamdoust',

@@ -16,10 +16,18 @@ export interface SpeakingEntry {
   readonly year: number;
 }
 
+export interface OpenSourceEntry {
+  readonly title: string;
+  readonly dateLabel: string;
+  readonly href: string;
+  readonly detail: string;
+}
+
 export interface EducationEntry {
   readonly degree: string;
   readonly school: string;
   readonly years: string;
+  readonly field: string;
 }
 
 export interface SkillGroup {
@@ -37,4 +45,14 @@ export interface Highlight {
 export interface CertificationEntry {
   readonly issuer: string;
   readonly name: string;
+  readonly dateLabel: string;
+  readonly credentialId: string;
+}
+
+export interface SelectedProject {
+  readonly id: string;
+  readonly title: string;
+  readonly stackLine: string;
+  readonly bullets: readonly string[];
+  readonly caseStudySlug: string;
 }
